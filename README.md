@@ -68,6 +68,7 @@ MetaTrader 5 can run ONNX models natively, and for many projects the best workfl
 | `core/Kernel.mqh` | Layer 0: artifact identity, diagnostics bus, validation checks and the plugin contracts (`IForgeAIPlugin`, `IForgeAIFeatureProvider`, `CForgeAIPluginRegistry`). |
 | `core/ layers/ models/ optimizers/ losses/ metrics/` | The library itself. |
 | `validation/ inference/ feedback/ rl/ utils/` | Optional layers: leakage-aware validation, hot-path inference, online learning, RL, persistence. |
+| `models/GradientBoosting.mqh` | Native gradient boosting (`CGBDTModel`): histogram CART trees trained and served in pure MQL5, plus the `.fgb` / `.fgb.txt` interchange format and the XGBoost/LightGBM importer in `tools/bridge/`. |
 | `docs/ARCHITECTURE.md` | The contract: scope, dependency direction, conventions, what must not enter the library. |
 | `docs/plugins.md` | Contract and lifecycle for community plugins: interfaces, attach/detach order, ownership rules, schema safety, PR checklist. |
 | `examples/PluginFeatureDemo.mq5` | Reference consumer of the plugin API (script, never trades). |
@@ -90,6 +91,15 @@ The framework is `ForgeAI.mqh` plus the module folders plus `examples/` and
 - **Full backpropagation**, including BPTT for recurrent layers, written entirely in MQL5
 - **Optimizers:** SGD (+momentum), Adam, AdamW, RMSProp
 - **Losses & metrics:** MSE, MAE, binary / categorical cross-entropy, accuracy, categorical accuracy, R²
+- **Gradient boosting (`CGBDTModel`):** native XGBoost-style GBDT — histogram CART trees, L2 / binary logistic / multiclass softmax objectives, `learning_rate`, `subsample`, `lambda`, `gamma`, deterministic seeds; `.fgb` binary and `.fgb.txt` text persistence; and a Python bridge (`tools/bridge/forgeai_xgboost_bridge.py`) that imports trained XGBoost / LightGBM models with no ONNX and no DLL. Offline leaf refit (`RefitLeaves` / `RefitLeavesWindow`) re-estimates leaf values with a leave-one-tree-out Newton step and a LightGBM-style `decay`, keeping the split structure frozen; `MomentumFlipEA_ForgeAI.mq5` exposes it as the opt-in `ML_ARCH_GBDT = 4` architecture.
+- **Heterogeneous panel (`ML_ARCH_ENSEMBLE = 5`):** the reference EA can also run a
+  committee of different architectures -Dense MLP, BiLSTM, BiGRU and the native GBDT- each
+  trained independently on the same samples, publishing a single `P(favor)` that is the mean
+  (or median) of every member's probability, so the EA thresholds stay valid. Members without
+  memory consume the most recent slice of the wide `T * g_featDim` input; the purged and
+  walk-forward validations report the accuracy of the blend, making it comparable with each
+  architecture on its own. Artifacts are persisted per member and loaded all-or-nothing.
+
 - **Financial Quantitative Metrics:** Sharpe Ratio, Sortino Ratio, Max Drawdown (Pct/Abs), Profit Factor, Expectancy, Recovery Factor
 - **Numerical guards** for live trading (NaN/Inf containment)
 - **Validation for time series:** `CPurgedKFold` (purge + embargo), `CWalkForwardEngine` (expanding & sliding OOS splits), permutation feature importance, out-of-sample scalers

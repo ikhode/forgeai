@@ -3,6 +3,88 @@
 All notable changes to ForgeAI are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added — GBDT nativo (estilo XGBoost / LightGBM)
+
+- **`models/GradientBoosting.mqh` — `CGBDTModel`:** gradient boosting nativo en MQL5 puro
+  (sin ONNX, sin DLL y sin Python en runtime). Árboles CART por histograma con binning de
+  cuantiles (`max_bins`), split con la ganancia de XGBoost
+  `0.5*(GL²/(HL+λ) + GR²/(HR+λ) − G²/(H+λ)) − γ`, hoja `−G/(H+λ)`, `learning_rate`
+  aplicado al sumar cada árbol, `subsample` de filas por árbol con xorshift32 determinista
+  (no toca `MathSrand`), `min_samples_leaf` y `max_depth` (límite 24). Objetivos:
+  `GBDT_REGRESSION` (L2), `GBDT_BINARY` (logístico con sigmoide) y `GBDT_MULTICLASS`
+  (softmax, un árbol por clase y ronda).
+- **API:** `Configure()`, `Fit(matrix&,vector&)` / `Fit(plano)`, `PredictRaw()`,
+  `PredictProba()` (escalar y vector), `PredictClass()`, `PredictBatch()`,
+  `FeatureImportance()`, `Describe()`, `Clear()`.
+- **Persistencia:** binaria `.fgb` (magic `FGB1`, versión 1) y de texto `.fgb.txt`
+  (cabecera `# ForgeAI-BoostedTrees 1` + bloques `tree`/`node` con índices locales al árbol),
+  pensada como formato de intercambio con Python. Los doubles se serializan con 17 dígitos
+  significativos verificados en runtime (`StringToDouble(s) == v`): los umbrales coinciden
+  exactamente con valores del dataset y cualquier redondeo invierte ramas en la frontera.
+- **`tools/bridge/forgeai_xgboost_bridge.py`:** exporta modelos XGBoost (JSON nativo, o
+  `.ubj`/`.model` vía `get_dump`) y LightGBM (`dump_model()`) al formato `.fgb.txt`.
+  Los modelos importados usan `learning_rate = 1.0` (las hojas ya vienen encogidas por eta),
+  `base_score` se convierte al espacio de margen (`logit` en `binary:*`, 0 en `multi:*`) y
+  los umbrales de XGBoost se desplazan una ULP con `nextafter()` para conservar la semántica
+  `x < thr` frente al `x <= thr` de MQL5.
+- **Tests:** `tests/TestGradientBoosting.mq5` (runner `Scripts/ForgeAI/TestGradientBoostingRun.mq5`)
+  cubre accuracy binaria y multiclase, R² de regresión, determinismo por semilla, round-trip
+  binario y de texto (incluidos umbrales microscópicos), NaN en la entrada y modelo vacío.
+  42 comprobaciones con `=== Resultado: PASS (0 fallos) ===`.
+
+### Added — Ajuste OFFLINE de hojas (RefitLeaves) y GBDT en el EA
+
+- **`models/GradientBoosting.mqh` — refit de hojas sin reentrenar:** `RefitLeaves()` y
+  `RefitLeavesWindow()` mantienen la estructura (splits y umbrales) y reestiman solo el valor
+  de cada hoja con un paso de Newton `-G/(H+lambda)`. Se usa el esquema leave-one-tree-out
+  (la contribucion del propio arbol se descuenta antes de calcular g/h) y una mezcla `decay`
+  al estilo `refit_decay_rate` de LightGBM (1.0 = no cambia, 0.0 = reemplaza). Coste
+  `O(n*T*depth)` y sin busqueda de cortes nueva, de modo que no anade fuga sobre el historico.
+  API: `RefitLeaves(plano)`, `RefitLeaves(matrix,vector)` y
+  `RefitLeavesWindow(matrix,vector,first_row,count,decay)`.
+- **`Experts/MomentumFlipEA_ForgeAI.mq5` — `ML_ARCH_GBDT = 4` (opt-in):** el EA puede usar el
+  booster en lugar de la red. `MLIsGBDT()`, `MLIsRecurrent()`, `MLReady()` y `MLArchTag()` son
+  el unico punto de decision: entrada plana (`g_featDim`, T=1), `FitChampionGBDT()` con
+  `ConfigureGBDT()`, refit opcional (`InpGBDTRefit`, `InpGBDTRefitDecay`, `InpGBDTRefitWindow`),
+  artefacto de texto `*.fgb.txt` (no se hereda en el tester), folds purgados y walk-forward con
+  un `CGBDTModel` por ventana, y desactivacion automatica del ensemble de semillas, del feedback
+  online y del champion/challenger. El default sigue siendo BiLSTM: elegir GBDT no invalida los
+  pesos persistidos de la red.
+
+### Added - Panel heterogeneo con salida unificada (`ML_ARCH_ENSEMBLE = 5`)
+
+- **`Experts/MomentumFlipEA_ForgeAI.mq5` - comite de arquitecturas distintas:** nuevo valor
+  `ML_ARCH_ENSEMBLE = 5` (opt-in; el default sigue siendo BiLSTM). Entrena miembros
+  independientes -Dense MLP, BiLSTM, BiGRU y GBDT nativo- sobre las mismas muestras y etiquetas
+  y publica UNA sola `P(favor)`: la media (o la mediana con `InpEnsMedian`) de las
+  probabilidades de todos los miembros, de modo que `ML_OPEN_THRESHOLD` y `ML_EDGE_THRESHOLD`
+  siguen siendo validos sin recalibrar.
+- **Entrada y consumo:** la entrada es la secuencia ancha `T * g_featDim` (igual que una RNN) y
+  los miembros sin memoria (Dense y GBDT) consumen el ultimo corte -la vela mas reciente-, que
+  es exactamente lo que veria la ruta Dense. `CreateModelArch()` se refactorizo en
+  `CreateArchFor(arch, inputSize)` para poder instanciar arquitecturas distintas en el mismo EA.
+- **Seleccion y combinacion:** `InpEnsDense`, `InpEnsBiLSTM`, `InpEnsBiGRU`, `InpEnsGBDT`
+  (todos por defecto) e `InpEnsMedian`. `PanelNeed()` es el contrato: el panel solo esta listo
+  (`MLReady()`) si se entrenaron TODOS los miembros pedidos; un panel a medias seria otro
+  comite con el mismo nombre de artefacto.
+- **Persistencia y validacion:** un artefacto por miembro (`EnsDense`/`EnsBiLSTM`/`EnsBiGRU`
+  binarios seguros y `EnsGBDT` en `.fgb.txt`), carga y guardado conjuntos (todos o ninguno) y
+  nunca dentro del tester. `PanelFoldAccuracy()` entrena copias locales por fold y publica la
+  precision del BLEND en las validaciones purgada y walk-forward, de modo que la cifra es
+  comparable con la de cada arquitectura suelta. El feedback online, el champion/challenger y
+  el ensemble de semillas se desactivan: el panel es un comite de inferencia, no un modelo
+  unico adaptable.
+- **Medido (GOLD M15, modelo 'm1 ohlc', 2026.08.01-2026.12.01):** panel completo -585.82
+  (PF 0.834, 47 trades, DD 9.9%) frente a Dense -1982.68, BiLSTM -2699.03, BiGRU -2745.92,
+  BiLSTM+BiGRU -2199.27 y GBDT solo -345.15; precision OOS del blend 0.5776 (PurgedCV) y
+  0.5741 (walk-forward), la mas alta de todas las variantes. Sin el miembro GBDT el panel cae a
+  -980.14 con DD 20.1%: el booster es el que filtra y sostiene el drawdown. La mediana en lugar
+  de la media empeora (-1525.49). En la ventana fuera de muestra 2025.09.01-2026.01.01 el panel
+  da +128.30 (PF 1.135, 9 trades, DD 6.5%) y opera ambos lados, mientras el GBDT solo hacia
+  SHORT.
+
 ## [0.8.1] — 2026-12-05
 
 Hardening design fixes & CI runner improvements.

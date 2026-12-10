@@ -443,6 +443,9 @@ public:
    // Formato v2: magic | version | firma de arquitectura | pesos |
    //             flag optimizador | nombre | estado optimizador | momentos
    //---------------------------------------------------------------
+   bool Save(string filename, bool withOptimizerState=true) { return SaveWeights(filename, withOptimizerState); }
+   bool Load(string filename) { return LoadWeights(filename); }
+
    bool SaveWeights(string filename, bool withOptimizerState=true) {
       if(!m_built) return false;
       string tmp = filename + ".tmp";

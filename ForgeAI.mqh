@@ -48,6 +48,8 @@
 //--- 3. Models: sequential stack + functional DAG
 #include "models/Sequential.mqh"
 #include "models/Model.mqh"
+//--- 3b. GBDT nativo (estilo XGBoost/LightGBM) + puente Python
+#include "models/GradientBoosting.mqh"
 
 //--- 4. Optimizers and learning-rate schedulers
 #include "optimizers/BaseOptimizer.mqh"
@@ -83,6 +85,7 @@
 #include "utils/Normalizer.mqh"
 #include "utils/DataPipeline.mqh"
 #include "features/FeatureFactory.mqh"
+#include "features/TickBars.mqh"
 #include "experimental/FeatureEvolution.mqh"
 #include "utils/HUDDashboard.mqh"
 

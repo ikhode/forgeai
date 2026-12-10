@@ -259,6 +259,9 @@ public:
       }
    }
 
+   bool Save(string filename) { return SaveWeights(filename); }
+   bool Load(string filename) { return LoadWeights(filename); }
+
    bool SaveWeights(string filename) {
       int fh = FileOpen(filename, FILE_WRITE|FILE_BIN);
       if(fh == INVALID_HANDLE) return false;
