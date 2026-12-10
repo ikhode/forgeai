@@ -19,10 +19,11 @@
   <img src="https://img.shields.io/badge/build-6230%20x64-green" alt="build">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="license">
   <img src="https://img.shields.io/badge/platform-MetaTrader%205-purple" alt="platform">
+  <a href="https://github.com/sponsors/ikhode"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=github" alt="Sponsor ikhode"></a>
   <a href="https://github.com/ikhode/forgeai/actions/workflows/forgeai-ci.yml"><img src="https://github.com/ikhode/forgeai/actions/workflows/forgeai-ci.yml/badge.svg" alt="ForgeAI CI"></a>
 </p>
 <p align="center">
-  🌐 <b><a href="https://forgeai-blc.pages.dev">Official Portal & Docs</a></b> | 🤖 <b><a href="https://forgeai-blc.pages.dev/mcp-server">Remote MCP Server</a></b> | 📖 <b><a href="https://github.com/ikhode/forgeai/wiki">GitHub Wiki</a></b>
+  🌐 <b><a href="https://forgeai-blc.pages.dev">Official Portal & Docs</a></b> | 💖 <b><a href="https://github.com/sponsors/ikhode">Sponsor on GitHub</a></b> | 🤖 <b><a href="https://forgeai-blc.pages.dev/mcp-server">Remote MCP Server</a></b> | 📖 <b><a href="https://github.com/ikhode/forgeai/wiki">GitHub Wiki</a></b>
 </p>
 ---
 
