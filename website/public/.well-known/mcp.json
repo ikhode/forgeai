@@ -1,7 +1,7 @@
 {
   "$schema": "https://modelcontextprotocol.io/schemas/mcp.json",
   "name": "ForgeAI MCP Remote Server",
-  "version": "0.8.1",
+  "version": "0.9.0-rc1",
   "description": "Official Cloudflare Serverless MCP Engine for MetaTrader 5 Deep Learning & Quantitative Trading.",
   "protocolVersion": "2024-11-05",
   "endpoints": {
