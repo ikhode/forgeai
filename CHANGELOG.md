@@ -3,6 +3,13 @@
 All notable changes to ForgeAI are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.9.0-rc1] - 2026-03-31
+
+### Added & Unified Persistence
+- **Release Candidate 1 (RC1) Transition:** Major stabilization milestone towards v1.0.0.
+- **Unified Persistence API (`Save()` / `Load()`):** Added backward-compatible `Save()` and `Load()` method aliases across `CSequential` and `CModel` classes for standardized persistence across the framework.
+- **Optimized EA Integration (`TrendFlowEA.mq5`):** Full zero-latency inference integration with 8 strict indicator features and single binary decision output (0|1).
+
 ## [Unreleased]
 
 ### Added — GBDT nativo (estilo XGBoost / LightGBM)

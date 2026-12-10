@@ -19,9 +19,9 @@
 
 //--- Version: single source of truth (README/CHANGELOG must match)
 #define FORGEAI_VERSION_MAJOR  0
-#define FORGEAI_VERSION_MINOR  8
-#define FORGEAI_VERSION_PATCH  1
-#define FORGEAI_VERSION_STRING "0.8.1"
+#define FORGEAI_VERSION_MINOR  9
+#define FORGEAI_VERSION_PATCH  0
+#define FORGEAI_VERSION_STRING "0.9.0-rc1"
 //--- Perfil de capacidades que los consumidores (EA, MCP) pueden publicar
 #define FORGEAI_CAPABILITIES   "kernel+plugins+diagnostics+identity+champion_v2"
 

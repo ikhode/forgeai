@@ -15,7 +15,7 @@
   <b>Train and run neural networks inside MetaTrader 5. Pure MQL5. No DLLs. No Python.</b>
 </p>
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.8.1-orange" alt="version">
+  <img src="https://img.shields.io/badge/version-0.9.0--rc1-orange" alt="version">
   <img src="https://img.shields.io/badge/build-6230%20x64-green" alt="build">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="license">
   <img src="https://img.shields.io/badge/platform-MetaTrader%205-purple" alt="platform">
