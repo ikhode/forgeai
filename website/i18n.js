@@ -12,7 +12,7 @@ export const translations = {
     nav_faq: "FAQ",
 
     // Hero Section
-    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Verified Audit: 450 automated checks, 12 test suites - 100% passed ↗</a>",
+    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Verified Audit: 593 automated checks, 12 test suites - 100% passed ↗</a>",
     hero_title_1: "Forge Intelligent Strategies",
     hero_title_2: "With Microsecond Latency.",
     hero_subtitle: "100% Open Source (MIT) framework built for quantitative traders and algorithmic developers on MetaTrader 5 who want native neural networks directly inside the terminal — no Python bridge, no DLLs, no latency.",

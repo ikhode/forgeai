@@ -22,7 +22,7 @@ from pathlib import Path
 
 # --- Identidad del servidor (fuente unica de la version) ---
 SERVER_NAME = "ForgeAI-MetaEditor-CLI"
-FORGEAI_FRAMEWORK_VERSION = "0.8.1"
+FORGEAI_FRAMEWORK_VERSION = "0.9.0-rc1"
 
 # --- Tools Definitions ---
 
@@ -314,6 +314,36 @@ def handle_get_system_info():
         }
     }
 
+LAYER_TYPE_MAP = {
+    "dense": "CDenseLayer",
+    "cdenselayer": "CDenseLayer",
+    "lstm": "CLSTMLayer",
+    "clstmlayer": "CLSTMLayer",
+    "gru": "CGRULayer",
+    "cgrulayer": "CGRULayer",
+    "bilstm": "CBidirectionalLSTM",
+    "cbidirectionallstm": "CBidirectionalLSTM",
+    "bigru": "CBidirectionalGRU",
+    "cbidirectionalgru": "CBidirectionalGRU",
+    "conv1d": "CConv1DLayer",
+    "cconv1dlayer": "CConv1DLayer",
+    "maxpool1d": "CMaxPool1DLayer",
+    "cmaxpool1dlayer": "CMaxPool1DLayer",
+    "attention": "CAttentionLayer",
+    "cattentionlayer": "CAttentionLayer",
+    "layernorm": "CLayerNorm",
+    "clayernorm": "CLayerNorm",
+    "dropout": "CDropoutLayer",
+    "cdropoutlayer": "CDropoutLayer",
+    "softmax": "CSoftmaxLayer",
+    "csoftmaxlayer": "CSoftmaxLayer",
+}
+
+def normalize_layer_type(ltype):
+    if not isinstance(ltype, str):
+        return None
+    return LAYER_TYPE_MAP.get(ltype.strip().lower())
+
 def handle_inspect_architecture(layers, input_dim=8):
     if not isinstance(layers, list):
         return {"error": "'layers' must be a list of layer configurations."}
@@ -325,7 +355,8 @@ def handle_inspect_architecture(layers, input_dim=8):
     warnings = []
 
     for idx, layer in enumerate(layers):
-        ltype = layer.get("type", "CDenseLayer")
+        raw_type = layer.get("type", "CDenseLayer")
+        ltype = normalize_layer_type(raw_type) or raw_type
         units = layer.get("units", 16)
         params = 0
         flops = 0
@@ -338,16 +369,19 @@ def handle_inspect_architecture(layers, input_dim=8):
             params = 2 * current_dim
             flops = 4 * current_dim
             out_dim = current_dim
-        elif ltype in ["CLSTMLayer", "CGRULayer"]:
-            gates = 4 if ltype == "CLSTMLayer" else 3
-            params = gates * ((current_dim * units) + (units * units) + units)
-            flops = gates * 2 * (current_dim + units) * units
-            out_dim = units
-        elif ltype == "CDropoutLayer":
-            params = 0
-            flops = current_dim
-            out_dim = current_dim
-        elif ltype == "CSoftmaxLayer":
+        elif ltype in ["CLSTMLayer", "CGRULayer", "CBidirectionalLSTM", "CBidirectionalGRU"]:
+            mult = 2 if "Bidirectional" in ltype else 1
+            gates = 4 if "LSTM" in ltype else 3
+            params = mult * gates * ((current_dim * units) + (units * units) + units)
+            flops = mult * gates * 2 * (current_dim + units) * units
+            out_dim = mult * units
+        elif ltype == "CConv1DLayer":
+            kernel = layer.get("kernel_size", 3)
+            filters = layer.get("filters", 16)
+            params = (current_dim * kernel * filters) + filters
+            flops = 2 * current_dim * kernel * filters
+            out_dim = filters
+        elif ltype in ["CDropoutLayer", "CSoftmaxLayer", "CMaxPool1DLayer"]:
             params = 0
             flops = 3 * current_dim
             out_dim = current_dim
@@ -370,7 +404,7 @@ def handle_inspect_architecture(layers, input_dim=8):
 
     memory_kb = round((total_params * 8) / 1024.0, 2)
 
-    if len(layers) > 6 and not any(l.get("type") in ["CLayerNorm", "CDropoutLayer"] for l in layers):
+    if len(layers) > 6 and not any(normalize_layer_type(l.get("type")) in ["CLayerNorm", "CDropoutLayer"] for l in layers):
         warnings.append("Deep architecture without LayerNorm or Dropout may suffer from vanishing gradients or overfitting.")
 
     return {
@@ -408,14 +442,11 @@ def handle_validate_fss(fss_json):
         errors.append("Model must contain at least one layer in 'layers' array.")
     else:
         for idx, layer in enumerate(layers):
-            ltype = layer.get("type")
-            if not ltype:
+            raw_type = layer.get("type")
+            if not raw_type:
                 errors.append(f"Layer at index {idx} missing 'type'.")
-            elif ltype not in [
-                "CDenseLayer", "CLSTMLayer", "CGRULayer", "CBidirectionalLSTM", "CBidirectionalGRU",
-                "CConv1DLayer", "CMaxPool1DLayer", "CAttentionLayer", "CLayerNorm", "CDropoutLayer", "CSoftmaxLayer",
-            ]:
-                errors.append(f"Invalid layer type '{ltype}' at index {idx}.")
+            elif not normalize_layer_type(raw_type):
+                errors.append(f"Invalid layer type '{raw_type}' at index {idx}.")
 
     risk = fss_json.get("risk", {})
     if "lot_size" in risk and risk["lot_size"] <= 0:
@@ -446,17 +477,42 @@ def handle_generate_ea(fss_json):
     risk = fss_json.get("risk", {})
     layers = model.get("layers", [])
 
-    feat_count = len(features_list) if features_list else 8
+    feat_count = len(features_list) if features_list else model.get("input_dim", 8)
+    timesteps = model.get("timesteps", 1)
 
     layer_inits = []
     for idx, l in enumerate(layers):
-        ltype = l["type"]
+        raw_type = l.get("type", "CDenseLayer")
+        ltype = normalize_layer_type(raw_type) or raw_type
         l_name = f"layer_{idx+1}"
+        units = l.get("units", 16)
+        act = l.get("activation", "AF_RELU")
+        init = l.get("initializer", "INIT_GLOROT_UNIFORM")
+
         if ltype == "CDenseLayer":
-            units = l.get("units", 16)
-            act = l.get("activation", "AF_RELU")
-            init = l.get("initializer", "INIT_GLOROT_UNIFORM")
             layer_inits.append(f'   g_model.Add(new CDenseLayer({units}, {act}, {init}, "{l_name}"));')
+        elif ltype == "CLSTMLayer":
+            t_steps = l.get("timesteps", timesteps)
+            layer_inits.append(f'   g_model.Add(new CLSTMLayer({units}, {t_steps}, "{l_name}"));')
+        elif ltype == "CGRULayer":
+            t_steps = l.get("timesteps", timesteps)
+            layer_inits.append(f'   g_model.Add(new CGRULayer({units}, {t_steps}, "{l_name}"));')
+        elif ltype == "CBidirectionalLSTM":
+            t_steps = l.get("timesteps", timesteps)
+            layer_inits.append(f'   g_model.Add(new CBidirectionalLSTM({units}, {t_steps}, "{l_name}"));')
+        elif ltype == "CBidirectionalGRU":
+            t_steps = l.get("timesteps", timesteps)
+            layer_inits.append(f'   g_model.Add(new CBidirectionalGRU({units}, {t_steps}, "{l_name}"));')
+        elif ltype == "CConv1DLayer":
+            filters = l.get("filters", 16)
+            k_size = l.get("kernel_size", 3)
+            layer_inits.append(f'   g_model.Add(new CConv1DLayer({filters}, {k_size}, "{l_name}"));')
+        elif ltype == "CMaxPool1DLayer":
+            p_size = l.get("pool_size", 2)
+            layer_inits.append(f'   g_model.Add(new CMaxPool1DLayer({p_size}, "{l_name}"));')
+        elif ltype == "CAttentionLayer":
+            heads = l.get("heads", 4)
+            layer_inits.append(f'   g_model.Add(new CAttentionLayer({units}, {heads}, "{l_name}"));')
         elif ltype == "CLayerNorm":
             layer_inits.append(f'   g_model.Add(new CLayerNorm(1e-5, "{l_name}"));')
         elif ltype == "CDropoutLayer":
@@ -464,6 +520,8 @@ def handle_generate_ea(fss_json):
             layer_inits.append(f'   g_model.Add(new CDropoutLayer({rate}, "{l_name}"));')
         elif ltype == "CSoftmaxLayer":
             layer_inits.append(f'   g_model.Add(new CSoftmaxLayer("{l_name}"));')
+        else:
+            layer_inits.append(f'   g_model.Add(new CDenseLayer({units}, {act}, {init}, "{l_name}"));')
 
     layer_code_block = "\n".join(layer_inits)
 
@@ -477,6 +535,7 @@ def handle_generate_ea(fss_json):
 #property strict
 
 #include <ForgeAI/ForgeAI.mqh>
+#include <Trade/Trade.mqh>
 
 input double   InpLotSize       = {risk.get('lot_size', 0.01)};    // Lot Size
 input double   InpStopLossPips  = {risk.get('stop_loss_pips', 200)};  // Stop Loss (pips)
@@ -485,6 +544,7 @@ input double   InpConfidence    = {risk.get('confidence_threshold', 0.60)}; // S
 
 CSequential      *g_model  = NULL;
 CInferenceEngine  g_engine;
+CTrade            g_trade;
 
 int OnInit()
 {{
@@ -511,6 +571,28 @@ void OnDeinit(const int reason)
 
 void OnTick()
 {{
+   static datetime lastBarTime = 0;
+   datetime currentBarTime = iTime(_Symbol, _Period, 0);
+   if(currentBarTime == lastBarTime) return;
+   lastBarTime = currentBarTime;
+
+   vector features({feat_count});
+   for(int i = 0; i < {feat_count}; i++)
+   {{
+      features[i] = (iClose(_Symbol, _Period, i + 1) - iOpen(_Symbol, _Period, i + 1));
+   }}
+
+   vector prediction;
+   if(!g_engine.Predict(features, prediction)) return;
+
+   if(prediction.Size() > 0 && prediction[0] >= InpConfidence)
+   {{
+      if(PositionsTotal() == 0)
+      {{
+         double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+         g_trade.Buy(InpLotSize, _Symbol, ask, ask - InpStopLossPips * _Point, ask + InpTakeProfitPips * _Point, "{name}");
+      }}
+   }}
 }}
 """
     return {"success": True, "code": code, "name": name}

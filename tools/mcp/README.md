@@ -3,7 +3,7 @@
 The **ForgeAI MCP Server** connects LLMs (Cursor, Claude Desktop, VS Code, Gemini,
 AutoGen, CrewAI) directly to your local MetaTrader 5 / ForgeAI environment.
 
-Version: **0.8.0** — reported by `forgeai_get_system_info` and by the JSON-RPC
+Version: **0.9.0-rc1** — reported by `forgeai_get_system_info` and by the JSON-RPC
 `initialize` handshake from a single constant in the script
 (`FORGEAI_FRAMEWORK_VERSION`), so the server cannot drift from the library again.
 
