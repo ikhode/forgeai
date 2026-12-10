@@ -12,6 +12,7 @@ Standard JSON-RPC 2.0 over stdio implementation.
 
 import sys
 import os
+import re
 import json
 import shutil
 import subprocess
@@ -641,9 +642,16 @@ def handle_mql5_compile(mq5_path, metaeditor_path=None):
                     log_text = f.read()
             except: pass
 
-    is_success = "0 errors" in log_text or "Result: 0 errors" in log_text
-    warning_count = log_text.count("warning")
-    error_count = log_text.count("error")
+    # MetaEditor ends the log with "Result: N errors, M warnings, ...". Read the
+    # counts from that line (same pattern as tools/ci/run_audits.ps1): a substring
+    # test for "0 errors" also matches "10 errors", and counting the words
+    # "error"/"warning" counts the summary line itself.
+    summary = re.findall(r"(\d+)\s+errors?,\s*(\d+)\s+warnings?", log_text, re.IGNORECASE)
+    if summary:
+        error_count, warning_count = (int(n) for n in summary[-1])
+    else:
+        error_count = warning_count = None
+    is_success = error_count == 0
 
     return {
         "success": is_success,
