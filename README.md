@@ -86,7 +86,7 @@ The framework is `ForgeAI.mqh` plus the module folders plus `examples/` and
 
 ## Features
 
-- **Keras-like APIs:** `CSequential` and `CModel` (functional, multi-input / multi-output DAG)
+- **Keras-like APIs:** `CSequential` and `CModel` (functional, multi-input / multi-output DAG) with unified `Save()` and `Load()` persistence
 - **Layers:** Dense, LSTM, GRU, Bidirectional LSTM/GRU, Conv1D, MaxPool1D, LayerNorm, 1D Self-Attention, Dropout, Softmax
 - **Full backpropagation**, including BPTT for recurrent layers, written entirely in MQL5
 - **Optimizers:** SGD (+momentum), Adam, AdamW, RMSProp
