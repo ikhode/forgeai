@@ -1,81 +1,226 @@
 # Contributing to ForgeAI
 
-Thank you for your interest in contributing! ForgeAI grows with its community.
+Thank you for your interest in contributing to ForgeAI!
 
-## Ways to Contribute
+ForgeAI is a native MQL5 machine-learning framework for MetaTrader 5. Contributions from developers, researchers, and the trading technology community are welcome.
 
-- 🐛 **Bug reports** — Open a GitHub Issue with reproduction steps
-- 💡 **Feature requests** — Describe the use case and expected API
-- 🔧 **Code** — See the workflow below
-- 📖 **Documentation** — Improvements to README, inline comments, examples
-- 💰 **Donations** — Help fund development time (see README)
+## 1. Ways to Contribute
 
-## Code Contribution Workflow
+You can contribute through:
+
+- **Bug reports:** Open a GitHub Issue with clear reproduction steps.
+- **Feature requests:** Describe the use case, expected behavior, and API impact.
+- **Code:** Submit fixes, layers, optimizers, models, validation tools, and other improvements.
+- **Documentation:** Improve technical documentation, examples, and tutorials.
+- **Testing:** Add audit cases, regression tests, and reproducible benchmarks.
+- **Community support:** Help other developers understand and use ForgeAI.
+
+## 2. Contribution Workflow
+
+1. Fork the repository.
+2. Clone your fork.
+3. Create a feature branch.
+4. Implement your changes.
+5. Add or update tests and audit cases.
+6. Verify compilation and relevant audit suites.
+7. Commit and push your changes.
+8. Open a Pull Request against `main`.
+9. Complete the applicable Contributor License Agreement (CLA) process before your contribution is merged.
+
+Example:
 
 ```bash
-1. Fork the repository on GitHub
-2. git clone https://github.com/<you>/ForgeAI
-3. git checkout -b feat/your-feature
-4. Implement + add tests in tests/
-5. git commit -m "feat: add MyNewLayer"
-6. git push origin feat/your-feature
-7. Open a Pull Request against main
+git clone https://github.com/<your-account>/forgeai.git
+cd forgeai
+git checkout -b feat/your-feature
 ```
 
-## Coding Standards
+## 3. Coding Standards
 
-- MQL5 class names: `CMyClass` (C prefix, PascalCase)
-- Methods: `camelCase()`
-- Constants: `UPPER_SNAKE_CASE`
-- All public methods must have a `//--- brief description` comment
-- All new layers must implement the `CBaseLayer` interface
+- MQL5 class names: `CMyClass` (C prefix, PascalCase).
+- Methods: `camelCase()`.
+- Constants: `UPPER_SNAKE_CASE`.
+- Public methods should include a brief documentation comment.
+- New layers must implement the appropriate `CBaseLayer` interface.
+- Follow the dependency direction documented in `docs/ARCHITECTURE.md`.
+- Avoid introducing unnecessary external dependencies.
+- Preserve backward compatibility unless a breaking change is explicitly approved.
 
-## Extending ForgeAI
+All changes must include appropriate tests or audit coverage.
 
-There are three supported ways to extend the library, in increasing order of
-coupling:
+## 4. Extending ForgeAI
 
-1. **A new layer** — subclass `CBaseLayer`, implement `Forward`/`Backward`/`Build`/
-   `Save`/`Load`/`OutputSize`/`Signature`, add one `#include` to `ForgeAI.mqh`,
-   and add one check to the matching audit suite. `CSequential` must not change.
-2. **A plugin** — implement `IForgeAIPlugin` (and `IForgeAIFeatureProvider` if it
-   supplies features) from `core/Kernel.mqh`, then register it in a
-   `CForgeAIPluginRegistry` and attach it with a `SForgeAIPluginContext`. This is
-   the path for things that are useful to several EAs but are not part of the
-   numerical core: alternative feature sets, risk gates, telemetry sinks.
-3. **A new module** — only when it has no place in the existing tree. It must
-   respect the dependency direction in `docs/ARCHITECTURE.md` (a module may
-   include only modules below it), carry a unique `FORGEAI_<MODULE>_MQH` guard,
-   and use `core/Kernel.mqh` for identity, diagnostics and validation instead of
-   re-implementing them.
+There are three supported extension approaches.
 
-Rules that apply to all three:
+### 4.1 New Layer
 
-- Report problems through `CForgeAIDiagnostics` (accept a `NULL` pointer and stay
-  silent). Never log per tick without `Throttled()`.
-- Name artifacts with `ForgeAI_BuildArtifactName()` and seed with
-  `ForgeAI_ApplySeed()`, so a plugin's files cannot collide with the model's.
-- A plugin library must never place, modify or close trades, and must never take
-  ownership of a pointer it did not create.
-- New code must compile with **0 errors, 0 warnings** together with the full
-  audit tree: `tools/ci/run_audits.ps1 -SkipRun`.
+A new layer should:
 
-## Commit Message Convention
+- Extend `CBaseLayer`.
+- Implement the required lifecycle and computational methods.
+- Follow existing initialization and memory-management conventions.
+- Include appropriate forward and backward validation.
+- Be registered through the appropriate framework include structure.
+- Include regression or numerical audit coverage.
+
+### 4.2 Plugin
+
+A plugin should implement the relevant interfaces defined in `core/Kernel.mqh`, including:
+
+- `IForgeAIPlugin`
+- `IForgeAIFeatureProvider`, where applicable.
+
+Plugins must respect the registration lifecycle and ownership rules.
+
+A plugin must not take ownership of pointers it did not create.
+
+Plugins must not place, modify, or close trades unless a separately documented integration explicitly authorizes that behavior. The ForgeAI numerical framework itself must remain independent of trading execution.
+
+### 4.3 New Module
+
+A new module must:
+
+- Respect the dependency direction in `docs/ARCHITECTURE.md`.
+- Use a unique include guard.
+- Follow existing naming and documentation conventions.
+- Reuse shared kernel functionality where appropriate.
+- Include tests and audit coverage.
+
+## 5. Diagnostics and Runtime Requirements
+
+- Use `CForgeAIDiagnostics` where appropriate.
+- Accept a `NULL` diagnostics pointer when the relevant API permits it.
+- Avoid logging on every tick.
+- Use throttling for repetitive runtime diagnostics.
+- Name artifacts using the established ForgeAI artifact naming utilities.
+- Apply deterministic seed handling through the framework's supported mechanisms.
+
+## 6. Testing and Validation
+
+Before submitting a Pull Request:
+
+- Compile affected MQL5 programs.
+- Run the relevant audit suites.
+- Verify that existing functionality has not regressed.
+- Include test evidence for numerical or behavioral changes.
+- Document any known limitations.
+
+Where the required MetaTrader 5 environment is unavailable, state that explicitly. Do not claim successful compilation or execution without actually performing it.
+
+The repository's documented audit command is:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\ci\run_audits.ps1 -SkipRun
+```
+
+The expected compile result is zero errors and zero warnings for the programs covered by that validation process.
+
+## 7. Contributor License Agreement (CLA)
+
+ForgeAI uses a dual-licensing model:
+
+- GNU AGPL-3.0-only.
+- Separate proprietary commercial licensing agreements.
+
+To support this model, contributors whose work is intended for inclusion in the dual-licensed project must accept the following Contributor License Agreement before their contribution is merged.
+
+### 7.1 Copyright Ownership
+
+You retain copyright ownership of your contribution.
+
+This agreement does not transfer ownership of your contribution to ikhode or to another project maintainer.
+
+### 7.2 Grant of Rights
+
+You grant ikhode, as the primary maintainer of ForgeAI, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable (subject to applicable law), sublicensable license to:
+
+- Use and reproduce your contribution.
+- Modify and prepare derivative works of your contribution.
+- Incorporate your contribution into ForgeAI.
+- Distribute and make available your contribution as part of ForgeAI.
+- Publicly display and perform your contribution where applicable.
+- Sublicense your contribution under the licensing models described in this agreement.
+
+This grant is intended to permit distribution of your contribution as part of ForgeAI under AGPL-3.0-only and under separate proprietary commercial licenses.
+
+The grant is limited to rights you own or are legally authorized to grant.
+
+### 7.3 Originality and Authority
+
+You represent that:
+
+- You created the contribution or have sufficient rights to submit it.
+- You have authority to grant the permissions described in this agreement.
+- Your contribution does not knowingly violate another person's copyright, trade secrets, or other rights.
+- Any third-party material included in your contribution has been identified and is compatible with the proposed inclusion and licensing.
+
+If your contribution was created within employment, contractual, or institutional obligations, you must ensure that you have the necessary authorization before submitting it.
+
+### 7.4 No Copyright Assignment
+
+This CLA is a license grant, not a copyright assignment.
+
+You retain ownership of your contribution, subject to the permissions granted above.
+
+### 7.5 No Automatic Acceptance by Submission
+
+Submitting a Pull Request does not, by itself, establish that the CLA has been accepted.
+
+Before merging a contribution subject to this CLA, the project must obtain and retain an affirmative, verifiable acceptance from the contributor through a designated CLA acceptance mechanism or another documented process.
+
+The project must not represent a contribution as commercially authorized if the relevant acceptance has not been recorded.
+
+### 7.6 Existing Contributions
+
+This CLA applies to contributions for which the contributor has validly accepted it.
+
+It does not retroactively modify the rights associated with contributions submitted before acceptance.
+
+The project must review historical contributions separately when determining whether they may be included in proprietary commercial distributions.
+
+### 7.7 Third-Party Components
+
+This agreement does not grant the project rights over third-party material that you do not own or control.
+
+Third-party components must be identified and remain subject to their respective licenses.
+
+## 8. CLA Acceptance and Recordkeeping
+
+The project maintainers are responsible for:
+
+- Providing contributors with access to the complete CLA terms.
+- Obtaining explicit acceptance before merging covered contributions.
+- Retaining a verifiable record of acceptance.
+- Identifying contributions for which the necessary authorization is missing.
+- Avoiding commercial relicensing claims where the required permissions have not been obtained.
+
+A CLA acceptance tool or equivalent documented mechanism may be used to automate this process.
+
+Until such a mechanism is configured and operational, maintainers must obtain and record acceptance through an explicit documented process.
+
+## 9. Commit Message Convention
+
+Use clear, descriptive commit messages:
 
 ```
-feat: short description        # new feature
-fix: short description         # bug fix
-docs: short description        # documentation only
-refactor: short description    # code refactor
-test: short description        # tests
+feat: add a new layer
+fix: correct optimizer behavior
+docs: improve API documentation
+refactor: simplify model initialization
+test: add recurrent gradient checks
 ```
+
+## 10. Licensing Questions
+
+For questions about the open-source license, commercial licensing, or contributor rights, consult:
+
+- `LICENSE`
+- `LICENSE-COMMERCIAL.md`
+- `COPYRIGHT`
+- `NOTICE`
+
+For legal questions involving your individual contribution or obligations, obtain independent legal advice.
 
 ---
 
-## Contributor License Agreement (CLA)
-
-By submitting a Pull Request or code contribution to ForgeAI, you agree to the following terms:
-
-1. **Grant of License**: You grant the primary copyright holder (`ikhode`) a perpetual, worldwide, non-exclusive, sublicensable, royalty-free license to use, reproduce, modify, display, perform, sublicense, and distribute your contribution.
-2. **Dual Licensing Authority**: You acknowledge and agree that your contribution may be incorporated into ForgeAI and distributed under both open-source licenses ([GNU AGPL-3.0-only](LICENSE)) and proprietary [Commercial Licenses](LICENSE-COMMERCIAL.md) granted by the primary copyright holder.
-3. **Original Work**: You represent that your contribution is your original creation and that you have full legal right to grant these permissions.
+Thank you for helping make ForgeAI a stronger MQL5 machine-learning framework.

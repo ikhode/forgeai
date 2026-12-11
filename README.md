@@ -256,8 +256,42 @@ Contributions are welcome, especially:
 - MQL5 community: [MQL5 Article & CodeBase Draft](docs/mql5_article_draft.md)
 ## License & Copyright
 
-ForgeAI is dual-licensed under:
-- **Open Source**: [GNU AGPL-3.0-only](LICENSE) for open-source community projects and compliant derivatives.
-- **Commercial License**: [Commercial License Terms](LICENSE-COMMERCIAL.md) for proprietary, closed-source Expert Advisors (EAs), MQL5 Market commercial products, broker platforms, and enterprise software.
+ForgeAI uses a dual-licensing model.
 
-Copyright © 2025-2026 ikhode. All Rights Reserved. See [COPYRIGHT](COPYRIGHT), [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md), and [NOTICE](NOTICE) for full details.
+### Open Source License
+
+**GNU Affero General Public License v3.0 only (AGPL-3.0-only).**
+
+ForgeAI may be used, modified, and distributed for personal, academic, research, community, and commercial purposes under AGPL-3.0-only, subject to its terms and conditions.
+
+AGPL-3.0-only is not a non-commercial license. Its copyleft and source-availability requirements apply as specified in the license.
+
+See `LICENSE` for the complete license text.
+
+### Commercial License
+
+Organizations and developers requiring alternative permissions for proprietary, closed-source products may inquire about a separate commercial licensing agreement.
+
+Potential applications include:
+
+- Proprietary Expert Advisors, indicators, and scripts.
+- Commercial MQL5 products.
+- Broker and institutional trading platforms.
+- Enterprise and OEM integrations.
+- Proprietary trading infrastructure.
+
+Commercial permissions are granted only through a separate written agreement and are limited to the rights the licensor is authorized to grant.
+
+See `LICENSE-COMMERCIAL.md` for details.
+
+### Copyright and Contributions
+
+Original project material is subject to the copyright of its respective authors. Community contributions remain the property of their respective contributors unless a separate written assignment provides otherwise.
+
+See:
+
+- `COPYRIGHT` — Copyright and ownership policy.
+- `CONTRIBUTING.md` — Contribution process and Contributor License Agreement.
+- `NOTICE` — Copyright and licensing summary.
+
+**Repository:** [https://github.com/ikhode/forgeai](https://github.com/ikhode/forgeai)

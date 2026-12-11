@@ -1,27 +1,74 @@
-ForgeAI Copyright & Ownership Notice
+# ForgeAI Copyright and Ownership Notice
 
-Primary Copyright Holder:
-Copyright (c) 2025-2026 ikhode. All Rights Reserved.
+**Project:** ForgeAI
+**Repository:** https://github.com/ikhode/forgeai
+**Primary Maintainer:** ikhode
+**Copyright period:** 2025–2026
 
-Repository: https://github.com/ikhode/forgeai
+## 1. Original Project Material
 
-================================================================================
-OWNERSHIP & DUAL-LICENSING AUTHORITY
-================================================================================
+Copyright in original source code, documentation, architecture, and other materials authored by ikhode is held by ikhode, subject to applicable law and any separate agreements.
 
-1. Primary Title:
-   All original source code, architecture designs, documentation, and tooling in
-   the ForgeAI framework created by ikhode ("Primary Copyright Holder") are protected
-   by applicable copyright laws.
+Copyright notices in individual files, where present, should be respected.
 
-2. Licensing Authority:
-   The Primary Copyright Holder holds full authority to grant, re-license, and sublicense
-   ForgeAI under commercial, enterprise, OEM, or custom license agreements alongside
-   the open-source GNU Affero General Public License v3 (AGPL-3.0-only).
+This notice does not claim ownership over material authored by third parties.
 
-3. Contributions:
-   All third-party contributions to ForgeAI are accepted under the terms of the
-   ForgeAI Contributor License Agreement (CLA) outlined in CONTRIBUTING.md,
-   granting the Primary Copyright Holder perpetual, sublicensable, and worldwide
-   authority to distribute and license the collective work under both open-source
-   and commercial terms while contributors retain copyright ownership of their individual contributions.
+## 2. Community Contributions
+
+ForgeAI may include contributions from independent developers and community members.
+
+Unless a separate written copyright assignment expressly states otherwise:
+
+- Contributors retain copyright ownership of their respective contributions.
+- Contributors grant only the rights specified in the applicable Contributor License Agreement (CLA).
+- Contributor-owned material remains subject to its applicable copyright and licensing terms.
+
+The submission of a contribution does not, by itself, transfer copyright ownership to the primary maintainer.
+
+## 3. Dual-Licensing Authority
+
+The primary maintainer may distribute and license:
+
+1. Original project material for which the maintainer owns the relevant copyright.
+2. Contributions for which the maintainer has received sufficient licensing permissions.
+3. Third-party material only to the extent that the applicable rights holders have authorized such licensing.
+
+The contributor permissions are intended to support distribution of authorized contributions under:
+
+- GNU Affero General Public License version 3.0 only (AGPL-3.0-only).
+- Separate proprietary commercial agreements, within the scope of the rights granted by the relevant contributors.
+
+This licensing authority does not imply copyright ownership or exclusivity over contributor-owned material.
+
+## 4. Contributor License Agreement
+
+Contributions accepted into ForgeAI are subject to the Contributor License Agreement described in `CONTRIBUTING.md`.
+
+The project must retain a verifiable record of each contributor's acceptance before merging contributions that require the CLA.
+
+The terms of the CLA apply only to contributions for which the relevant contributor has validly accepted those terms.
+
+Previously submitted contributions must not be treated as commercially relicensable solely because a later version of the CLA is published.
+
+## 5. Third-Party Software
+
+ForgeAI may incorporate or reference third-party software, libraries, code, documentation, or other materials.
+
+Such materials remain subject to their respective licenses and attribution requirements.
+
+Nothing in this notice grants the primary maintainer rights beyond those actually held or obtained.
+
+## 6. Licensing Documents
+
+- `LICENSE`: GNU AGPL-3.0-only.
+- `LICENSE-COMMERCIAL.md`: Commercial licensing policy.
+- `CONTRIBUTING.md`: Contribution process and CLA terms.
+- `NOTICE`: Project copyright and licensing summary.
+
+## 7. Reservation of Rights
+
+All rights not expressly granted under the applicable open-source license, contributor agreement, or separate written commercial agreement remain with their respective rights holders.
+
+---
+
+Copyright notices and ownership claims must be interpreted in accordance with the actual authorship, contribution history, applicable agreements, and relevant law.
