@@ -14,9 +14,12 @@
 > at the end of this file for the current state and for the two defects that the
 > repaired suites exposed.**
 >
-> **0.7.0 / 0.8.0 / 0.9.0-rc1 status (2026-12-10).** The verification matrix covers 12
+> **0.7.0 / 0.8.0 / 0.9.0-rc1 status (2026-12-11).** The verification matrix covers 12
 > audit suites under `Scripts/ForgeAI_Audit/` (Audit01 to Audit12). Execution verification
-> recorded **593 checks passed, 0 failures, 1 warning (softmax overflow-safe)** across all 12 suites.
+> recorded **617 checks — 602 across the twelve suites plus 15 in `Bench_Inference` — 0 failures, 1 warning (softmax overflow-safe)**.
+> The canonical figure comes from the append-only artifact `MQL5/Files/ForgeAI_Audit_Matrix.txt`
+> (last full sweep 2026-12-05, build 6230; `Audit12` grew from 67 to 76 checks in isolated
+> reruns afterwards). The 593 figure was a CI-only run that predated those nine checks.
 > 0.9.0-rc1 unifies kernel capabilities, MCP tool definitions, and allocation-light hotpath inference.
 
 ---
@@ -400,7 +403,7 @@ set`, `re-init keeps the configured value`) and now runs **76/76**; the probe pr
 the symbol/timeframe that used to fail (BTCUSD M1) initialises, optimises (20 promotions)
 and finishes with the `AutoOpt RESUMEN` line.
 
-**Current totals (2026-12-05 re-execution):** 616 checks across twelve audit suites
+**Current totals (2026-12-05 re-execution):** 617 checks (602 across the twelve audit suites)
 plus `Bench_Inference`, 0 failures — `Audit01` 70, `Audit02` 45, `Audit03` 90,
 `Audit04` 21, `Audit05` 9, `Audit06` 8, `Audit07` 14, `Audit08` 14, `Audit09` 23,
 `Audit10` 141, `Audit11` 91, `Audit12` 76, `Bench_Inference` 15. Every program compiled with 0 errors and

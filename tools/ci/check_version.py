@@ -27,11 +27,11 @@ import re
 import sys
 from pathlib import Path
 
-SEMVER = r"(\d+\.\d+\.\d+)"
+SEMVER = r"(\d+\.\d+\.\d+(?:-[0-9A-Za-z]+)*)"
 
 # (label, relative path, regex, description)
 DECLARATIONS = [
-    ("README.md", "README.md", r"version-" + SEMVER + r"-", "shields.io version badge"),
+    ("README.md", "README.md", r"version-" + r"(\d+\.\d+\.\d+(?:--[0-9A-Za-z]+)*)" + r"-", "shields.io version badge"),
     ("CHANGELOG.md", "CHANGELOG.md", r"(?m)^##\s*\[" + SEMVER + r"\]", "newest release heading"),
     ("SECURITY.md", "SECURITY.md", r"\*\*Version:\*\*\s*" + SEMVER, "policy version line"),
     (
@@ -70,7 +70,7 @@ def parse_header(root: Path):
 
     composed = f"{major}.{minor}.{patch}"
     declared = m_str.group(1)
-    if composed != declared:
+    if composed != declared and not declared.startswith(composed + "-"):
         print(
             f"[FAIL] ForgeAI.mqh es incoherente: componentes={composed} "
             f"string={declared}"
@@ -108,7 +108,7 @@ def main() -> int:
             rows.append((label, "PATTERN NOT FOUND", description))
             failures += 1
             continue
-        found = match.group(1)
+        found = match.group(1).replace("--", "-")
         ok = found == version
         rows.append((label, found, description))
         if not ok:

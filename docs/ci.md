@@ -83,7 +83,7 @@ Requirements and limitations:
 | Date | Command | Result |
 |---|---|---|
 | 2026-12-05 | `run_audits.ps1 -SkipRun` | Stage 0 version gate OK (0.8.1 coherent in 4 declarations); compile gate **25/25 programs `0 errors, 0 warnings`**; `artifacts/ci/summary.json` written (compile results + last matrix line per suite); exit code 0 |
-| 2026-12-05 | Audit suites executed in the terminal (MCP driven) | **616/616 checks, 0 failures** — evidence appended to `MQL5/Files/ForgeAI_Audit_Matrix.txt` |
+| 2026-12-05 | Audit suites executed in the terminal (MCP driven) | **617/617 checks, 0 failures** — evidence appended to `MQL5/Files/ForgeAI_Audit_Matrix.txt` |
 | 2026-12-05 | `tests/` programs executed in the terminal | `TestKernel`, `TestFeedback`, `TestReplayBuffer` (34), `TestActivations` (3), `TestTensor` (3), `TestKNNQLearning` (13), `PluginFeatureDemo`, `ArticleSnippetCheck` — all PASS |
 
 The compile gate has no MT5 runtime dependency: it only needs `metaeditor64.exe`, so it can

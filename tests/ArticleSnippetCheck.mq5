@@ -86,21 +86,27 @@ void SplitChronological(const matrix &X, const matrix &Y,
      }
 
    int n_val = i_va - (i_tr + gap);
-   X_val.Init(MathMax(n_val, 0), TIMESTEPS * FEATURES);
-   Y_val.Init(MathMax(n_val, 0), CLASSES);
-   for(int r = 0; r < n_val; r++)
+   if(n_val > 0)
      {
-      X_val.Row(X.Row(i_tr + gap + r), r);
-      Y_val.Row(Y.Row(i_tr + gap + r), r);
+      X_val.Init(n_val, TIMESTEPS * FEATURES);
+      Y_val.Init(n_val, CLASSES);
+      for(int r = 0; r < n_val; r++)
+        {
+         X_val.Row(X.Row(i_tr + gap + r), r);
+         Y_val.Row(Y.Row(i_tr + gap + r), r);
+        }
      }
 
    int n_test = n - (i_va + gap);
-   X_test.Init(MathMax(n_test, 0), TIMESTEPS * FEATURES);
-   Y_test.Init(MathMax(n_test, 0), CLASSES);
-   for(int r = 0; r < n_test; r++)
+   if(n_test > 0)
      {
-      X_test.Row(X.Row(i_va + gap + r), r);
-      Y_test.Row(Y.Row(i_va + gap + r), r);
+      X_test.Init(n_test, TIMESTEPS * FEATURES);
+      Y_test.Init(n_test, CLASSES);
+      for(int r = 0; r < n_test; r++)
+        {
+         X_test.Row(X.Row(i_va + gap + r), r);
+         Y_test.Row(Y.Row(i_va + gap + r), r);
+        }
      }
 }
 
@@ -148,7 +154,7 @@ void OnStart()
 
    CEarlyStopping stop(8, 0.0001);
    model.AddCallback(&stop);
-   model.Fit(X_train, Y_train, 32, 3, 0.2);
+   model.Fit(X_train, Y_train, /* batchSize */ 32, /* epochs */ 100, /* valSplit */ 0.2);
 
    double test_loss = model.EvaluateLoss(X_test, Y_test);
    double test_acc  = model.EvaluateMetric(X_test, Y_test);

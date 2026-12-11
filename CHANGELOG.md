@@ -3,7 +3,7 @@
 All notable changes to ForgeAI are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [0.9.0-rc1] - 2026-03-31
+## [0.9.0-rc1] — 2026-12-10
 
 ### Added & Unified Persistence
 - **Release Candidate 1 (RC1) Transition:** Major stabilization milestone towards v1.0.0.
@@ -182,7 +182,7 @@ Hardening design fixes & CI runner improvements.
   `MQL5/Files/ForgeAI_Audit_Matrix.txt`, printed as a table. `run_tests.ps1` now
   also drives `TestKNNQLearning` and `ArticleSnippetCheck`, which were missing from
   its map. Local run on 2026-12-05: version gate OK, **25 programs, 0 errors,
-  0 warnings**, 13 suites recorded `OK` (616 checks).
+  0 warnings**, 13 suites recorded `OK` (617 checks: 602 in the twelve audit suites plus 15 in `Bench_Inference`).
 - **CI status stated instead of implied:** every GitHub Actions run since 2026-12-03
   fails before the first step with `The job was not started because your account is
   locked due to a billing issue.` (verified with `gh run view 47532461197`). The

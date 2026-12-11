@@ -32,7 +32,7 @@ Add the following to your `claude_desktop_config.json`:
     "forgeai": {
       "command": "python",
       "args": [
-        "C:/Users/SATAP/AppData/Roaming/MetaQuotes/Terminal/D0E8209F77C8CF37AD8BF550E51FF075/MQL5/Include/ForgeAI/tools/mcp/forgeai_mcp_server.py"
+        "C:/path/to/MQL5/Include/ForgeAI/tools/mcp/forgeai_mcp_server.py"
       ]
     }
   }
@@ -44,7 +44,7 @@ In **Cursor Settings ➔ Features ➔ MCP Servers**:
 
 - **Name**: `ForgeAI`
 - **Type**: `command`
-- **Command**: `python C:/Users/SATAP/AppData/Roaming/MetaQuotes/Terminal/D0E8209F77C8CF37AD8BF550E51FF075/MQL5/Include/ForgeAI/tools/mcp/forgeai_mcp_server.py`
+- **Command**: `python C:/path/to/MQL5/Include/ForgeAI/tools/mcp/forgeai_mcp_server.py`
 
 ---
 
@@ -67,7 +67,7 @@ Then, to confirm the advertised contract matches the tree:
 {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "forgeai_get_system_info", "arguments": {}}}
 ```
 
-Expect `version: "0.8.0"`, `capabilities` containing `kernel`, `plugins`,
+Expect `version: "0.9.0-rc1"`, `capabilities` containing `kernel`, `plugins`,
 `diagnostics`, `identity` and `champion_v2`, and a `supported_layers` list that
 includes `CMaxPool1DLayer`, `CBidirectionalLSTM` and `CBidirectionalGRU`.
 

@@ -1,6 +1,6 @@
 # ForgeAI Security Policy & Safeguards
 
-**Version:** 0.8.1
+**Version:** 0.9.0-rc1
 **Framework:** ForgeAI Native Machine Learning Infrastructure for MQL5
 **Maintainers:** ForgeAI Open Source Project
 

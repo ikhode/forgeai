@@ -4,7 +4,7 @@ This document outlines the development roadmap, feature additions, and platform 
 
 ---
 
-## 🎯 Current Version: v0.8.0 (Cross-cutting kernel and plugin contracts)
+## 🎯 Current Version: v0.9.0-rc1 (unified persistence, allocation-light hotpath inference)
 
 - [x] **Dense MLPs**: Glorot/He init, 8 activations (`AF_RELU`, `AF_SIGMOID`, `AF_TANH`, `AF_LEAKY_RELU`, `AF_ELU`, `AF_SELU`, `AF_SWISH`, `AF_LINEAR`).
 - [x] **Recurrent Layers**: `CLSTMLayer` and `CGRULayer` with full Backpropagation Through Time (BPTT). *(v0.6.1: the GRU reset gate was not applied in `Forward` and its BPTT omitted the cross-terms through the gate weights; both fixed and now verified against finite differences.)*

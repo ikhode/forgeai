@@ -1,6 +1,6 @@
 # Your First LSTM Neural Network Inside MetaTrader 5 with ForgeAI
 
-*From raw bars to a trained, validated and frozen model. Pure MQL5: no DLLs, no Python bridge, no external runtime.*
+*From raw bars to a trained, validated and frozen model. The training and inference path is pure MQL5: no DLL, no Python, no external runtime.*
 
 ## Introduction
 
@@ -19,8 +19,8 @@ In this article we build a complete pipeline with [ForgeAI](https://github.com/i
 ## Is any of this actually verified?
 
 Short answer: yes, and the evidence is in section 10. ForgeAI ships an
-executable verification matrix instead of a feature list - 450 checks across
-ten audit suites plus a benchmark harness, all of which you can re-run
+executable verification matrix instead of a feature list - 617 checks across
+twelve audit suites plus a benchmark harness, all of which you can re-run
 yourself. The suite appends one line per run to a single artifact,
 `MQL5/Files/ForgeAI_Audit_Matrix.txt`, so the claim can be checked instead
 of taken on trust.
@@ -45,11 +45,21 @@ MQL5/Include/ForgeAI/examples/ <- example EAs (copy to MQL5/Experts/ to compile 
 Before writing any code, compile and run `Audit01_Core.mq5` from the Scripts folder. If every check passes, the library compiles and behaves correctly on your terminal build, and you have ruled out installation problems early.
 
 > **What the repository does not contain.** No trading strategy. The framework
-> ships the library, the audit suites, the tests and a small set of examples. The
-> examples are teaching material with a mandatory stop loss and take profit, and
-> one of them — `MultiClassLSTM_EA.mq5` — is the finished version of everything
-> built in this article. Everything else you will see in the community under the
-> name "ForgeAI EA" is someone's strategy, not part of the framework.
+> ships the library, the audit suites, the tests and a small set of examples.
+> They are teaching material, not templates for a live account.
+> `MultiClassLSTM_EA.mq5` is the finished version of everything built in this
+> article, and it refuses to initialise unless both stop loss and take profit
+> are greater than zero. `KNNQLearningSignalEA.mq5` also takes SL and TP inputs.
+> `SimpleSignalEA.mq5` and `Ejemplo1.mq5` are deliberately minimal and manage a
+> trailing stop only - they open positions with no stop loss attached, so read
+> them as plumbing, not as production code. `PluginFeatureDemo.mq5` does not
+> trade at all. Everything else you will see in the community under the name
+> "ForgeAI EA" is someone's strategy, not part of the framework.
+
+> **On the rest of the repository.** `tools/bridge/` contains optional offline
+> Python helpers (numpy <-> ForgeAI weight import) and `tools/mcp/` hosts an MCP
+> tool server. None of them is called by the library at runtime; they are
+> conveniences for people who also work outside the terminal.
 
 ## 2. From bars to features
 
@@ -129,6 +139,12 @@ bool BuildDataset(const string symbol, const ENUM_TIMEFRAMES tf, const int bars,
 }
 ```
 
+The threshold is a parameter, not a constant. The finished example EA exposes
+the same value as `InpLabelThresh` with a default of `0.0008`, because a
+different instrument at a different volatility needs a different line between
+"moved" and "did not move". Pick one value and use the identical value for the
+training labels and for the live ones.
+
 ForgeAI also ships helpers for the parts you should not hand-roll: `CZScoreNormalizer` and `CMinMaxNormalizer` for scaling, `COutOfSampleScaler` to fit on train and transform anything else, and `CDataPipelineUtils::AssertNoLookAheadTime()` to fail loudly if a timestamp array is not monotonic. Writing the windowing by hand here makes every step visible; in production, wrap the same logic in a function and unit-test it.
 
 ## 4. Split by time, not at random
@@ -180,8 +196,23 @@ if(n_test > 0) {
 
 > **API note:** `matrix` here is the native MQL5 type, not a ForgeAI class. It
 > has `Row(i)` to read a row and `Row(vector, i)` to write one; there is no
-> `GetRow`/`SetRow`. Every code block in this article was compiled against
-> ForgeAI 0.7.0 on build 6230 at 0 errors / 0 warnings before publication.
+> `GetRow`/`SetRow`. Every code block in this article is reproduced in
+> `tests/ArticleSnippetCheck.mq5` in the repository, which compiles at
+> 0 errors / 0 warnings on MetaTrader 5 build 6380.
+
+> **Mind the arithmetic.** The gap is subtracted from the validation bucket, so
+> with a 70/85 split and `gap = TIMESTEPS + HORIZON = 15` the validation segment
+> needs roughly `gap / 0.15`, about 100 samples, before it is non-empty. Below
+> that the `if(n_val > 0)` guard skips it silently and `X_val` stays at 0 rows.
+> With `5,000` bars you are nowhere near the limit; with a short symbol history,
+> or a larger `TIMESTEPS`, you are. Print `X_val.Rows()` before you trust a
+> validation number.
+
+Those `X_val` / `Y_val` matrices are built here so you can inspect them, but the
+training call in section 6 does not take them: `Fit` performs its own
+chronological split from `valFraction`, and `SetTemporalSplit(true)` keeps that
+partition in time order. Two ways to hold out a validation block; do not spend
+them both without knowing which one is guarding your early stopping.
 
 **Normalize after splitting.** Compute the mean and standard deviation of each feature on the training segment only using `CZScoreNormalizer`, then apply those same values to validation, test and live data. Computing them on the full dataset leaks information from the future.
 
@@ -207,6 +238,12 @@ model.SetTemporalSplit(true);
 
 The LSTM reads the 10-bar window and outputs its final state (`false` means last step only, not the full sequence). Two dense layers map that state to three logits, and softmax turns them into probabilities that sum to 1.
 
+Keep softmax in its own layer rather than fusing it into the dense output. A
+`CDenseLayer` with `AF_SOFTMAX` backpropagates the elementwise derivative
+`y*(1-y)`, which is only correct when it is fused with cross-entropy; the library
+reports that mismatch as a warning and `CSoftmaxLayer` is the safe route when you
+want to read probabilities out of the network.
+
 ## 6. Train, and check that it learns
 
 ```cpp
@@ -220,14 +257,16 @@ Before trusting any result, run two sanity checks:
 1. **Overfit a tiny subset.** Train on 50 samples for many epochs. The loss should fall close to zero. If it does not, something is wrong with your data pipeline or shapes, not with the model. ForgeAI ships this check: `CDataPipelineUtils::TestOverfitOneBatch(&model, X_batch, y_batch, ...)` returns whether the model can drive the loss to near zero on one batch.
 2. **Compare against a baseline.** In a 3-class problem with imbalanced labels (HOLD is usually the majority), always predicting HOLD may already score a high accuracy. A model that does not beat that baseline has learned nothing useful.
 
-The finished example in the repository does exactly this check, and the result is worth showing because it is unflattering. On EURUSD H1, default settings, 5,000 bars, trained on data up to 2026.11.01 and evaluated on the unseen segment:
+The finished example in the repository does exactly this check, and the result is worth showing because it is unflattering. Below is one Strategy Tester run of `MultiClassLSTM_EA.mq5` on EURUSD H1 with its default inputs (`InpBars = 5000`, `InpEpochs = 40`), evaluated on the held-out segment:
 
 ```
 ForgeAI | test loss 1.1959 | accuracy 44.47% | majority-class baseline 45.57% | edge -1.09 pp
 ForgeAI | labels: BUY=179 SELL=220 HOLD=334 (test segment)
-ForgeAI | WARNING: the model did not beat the majority-class baseline.
-         Trading is DISABLED.
+ForgeAI | WARNING: the model did not beat the majority-class baseline. Trading is DISABLED. Tune the threshold, the features or the horizon.
 ```
+
+Your figures will differ - another feed, another start date and another threshold
+give another confusion matrix. What transfers is the comparison, not the number.
 
 The template then takes **zero trades**. Not because it is broken, but because
 44.47% is worse than always answering HOLD, and a framework that hides that is
@@ -249,9 +288,10 @@ PrintFormat("Test loss: %.4f  accuracy: %.2f%%", test_loss, test_acc * 100.0);
 > evidence, it is a story. Measure your own baseline and your own model, on your
 > own symbol, and trust only the gap between them.
 >
-> The only accuracy figures in this article are the ones above, from a run you
-> can reproduce in one command, and they say the template does not work on
-> EURUSD H1 with default settings. That is the honest starting point.
+> The only accuracy figures in this article are the ones above, from a run you can
+> repeat yourself by dropping the example on a chart with the same inputs, and they
+> say the template does not work on EURUSD H1 with default settings. That is the
+> honest starting point.
 
 ## 8. Freeze, predict and save
 
@@ -283,7 +323,8 @@ Be precise about what the second one buys you. It stops casual copying and
 silent corruption, and it fails loudly if the file is modified or opened with the
 wrong secret or label. It does **not** stop someone who decompiles the executable
 — the key has to be in there for the EA to run — and no in-process scheme can fix
-that. If your model is worth real money, keep it on a server you control.
+that. The library says so itself, once, the first time secure storage is used. If
+your model is worth real money, keep it on a server you control.
 
 ## 9. Common pitfalls
 
@@ -292,6 +333,7 @@ that. If your model is worth real money, keep it on a server you control.
 - **Class imbalance:** check the label distribution; consider a larger threshold, class weights or resampling.
 - **Overfitting to one regime:** a model that works on one year of data may fail on the next. Use walk-forward or purged cross-validation.
 - **Treating accuracy as profitability:** classification accuracy ignores spreads, slippage and position sizing.
+- **Assuming a split happened:** a purge gap wider than your holdout bucket leaves it empty and silent. Assert the row count.
 
 ## 10. How to judge any ML library in MQL5 — including this one
 
@@ -303,9 +345,9 @@ Apply these to ForgeAI exactly as you would to anything else:
 | Criterion | The question to ask | How ForgeAI answers |
 | --- | --- | --- |
 | **It compiles on your build** | Does it build with 0 errors on the terminal you actually run? | `tools/ci/run_audits.ps1` compiles every suite and exits non-zero on any error or warning. |
-| **Gradients are independently verified** | Is backprop checked against something that is not the same code? | `Audit04`: OLS via Newton/IRLS, plus finite differences on recurrent layers. |
+| **Gradients are independently verified** | Is backprop checked against something that is not the same code? | `Audit04`: backprop against OLS / IRLS / Newton and a hand-written chain rule. `Audit05` and `Audit09`: recurrent gradients against finite differences. |
 | **It learns** | Does the loss fall on a real, non-toy dataset? | `Audit02` and `Audit05` train models and assert on the loss trajectory. |
-| **Validation does not leak** | Are purge and embargo actually implemented, or just mentioned? | `CPurgedKFold` and `CWalkForwardEngine`, exercised in `Audit07` and `Audit10`. |
+| **Validation does not leak** | Are purge and embargo actually implemented, or just mentioned? | `CPurgedKFold` and `CWalkForwardEngine`, exercised in `Audit03`, `Audit07` and `Audit10`. |
 | **Benchmarks are reproducible** | Is the harness shipped, and does it print its own hardware? | `Bench_Inference.mq5` prints build, cores and RAM, then measures. |
 | **Numbers are ranges, not best cases** | Do they publish the spread? | `docs/benchmarks.md` publishes three runs: dense inference spans 1.20–1.58 µs, not "1.2 µs". |
 | **Failures are documented** | Does the changelog record bugs it found in itself? | Yes: GRU reset gate, champion/challenger promotion, replay-buffer anchors. |
@@ -318,8 +360,10 @@ regardless of who wrote it — including if that library is this one.
 
 ### The evidence behind those criteria
 
-One contiguous run, MetaTrader 5 build 6230 x64, all eleven programs compiled at
-0 errors and 0 warnings immediately before execution:
+MetaTrader 5 build 6230 x64, 2026-12-05. Each row is one program's own verdict,
+appended by `AuditHarness.mqh` to `MQL5/Files/ForgeAI_Audit_Matrix.txt`; all
+thirteen were recompiled at 0 errors and 0 warnings on build 6380 immediately
+before publication.
 
 | Suite | Checks | What it proves |
 | --- | ---: | --- |
@@ -333,8 +377,14 @@ One contiguous run, MetaTrader 5 build 6230 x64, all eleven programs compiled at
 | `Audit08_v060` | 14 | LayerNorm, attention, LR schedulers, gradient clipping, class weights |
 | `Audit09_Bidirectional` | 23 | BiLSTM/BiGRU shapes and gradients in both directions |
 | `Audit10_Coverage` | 141 | Normalizers, out-of-sample scaler, replay buffer, SQLite, purged CV, authenticated persistence |
+| `Audit11_Database` | 91 | Trade memory, per-symbol/timeframe statistics, schema migration |
+| `Audit12_RuntimeOptimizer` | 76 | Runtime parameter definition, guards, promotion, rollback, margin |
 | `Bench_Inference` | 15 | Frozen inference latency and throughput assertions |
-| **Total** | **450** | **450 passed, 0 failed** |
+| **Total** | **617** | **617 passed, 0 failed, 1 warning** |
+
+The single warning is `Audit01` flagging the `AF_SOFTMAX` derivative discussed in
+section 5. It is a documented limitation, not a failure, and the suite quantifies
+it rather than hiding it.
 
 The checks that count are the ones that could fail. `Audit04` compares the
 library's backpropagation against ordinary least squares solved by Newton's

@@ -1,4 +1,4 @@
-# Catálogo Oficial de Archivos de ForgeAI (v0.8.0)
+# Catálogo Oficial de Archivos de ForgeAI (v0.9.0-rc1)
 
 Documentación exhaustiva de la estructura de archivos, módulos y clases reales que forman parte del framework de Deep Learning **ForgeAI** para MetaTrader 5 (MQL5).
 
@@ -9,9 +9,9 @@ Documentación exhaustiva de la estructura de archivos, módulos y clases reales
 | Archivo | Descripción | Clases / Componentes Clave |
 |---|---|---|
 | `ForgeAI.mqh` | Inclusión maestra del framework | Carga todos los módulos (core, layers, models, optimizers, losses, metrics, callbacks, validation, utils, inference, feedback) |
-| `README.md` | Guía principal del repositorio | Resumen del framework, tabla de componentes, capacidades de la capa kernel y matriz de auditoría de 616 comprobaciones |
-| `CHANGELOG.md` | Historial de versiones y cambios | Registro de actualizaciones de 0.1.0 a 0.8.0 |
-| `AUDIT_REPORT.md` | Informe detallado de verificación | Resultados de las suites (616 comprobaciones en 0.8.1; apéndice histórico v0.6.1) |
+| `README.md` | Guía principal del repositorio | Resumen del framework, tabla de componentes, capacidades de la capa kernel y matriz de auditoría de 617 comprobaciones |
+| `CHANGELOG.md` | Historial de versiones y cambios | Registro de actualizaciones de 0.1.0 a 0.9.0-rc1 |
+| `AUDIT_REPORT.md` | Informe detallado de verificación | Resultados de las suites (617 comprobaciones: 602 en las doce suites + 15 en `Bench_Inference`; apéndice histórico v0.6.1) |
 | `CONTRIBUTING.md` | Guía de contribución | Normas para desarrolladores |
 | `LICENSE` | Licencia del proyecto | Licencia MIT |
 | `archivos.md` | Catálogo de archivos y API real | Este documento descriptivo |
@@ -149,7 +149,7 @@ Documentación exhaustiva de la estructura de archivos, módulos y clases reales
 ## 💡 Realidad Técnica del Framework (Sin Falsedades)
 
 - **100% Nativo en MQL5**: No requiere instalaciones de Python, ni runtime ONNX, ni servidores DLL externos.
-- **Sin Aceleración GPU / OpenCL**: la versión actual v0.8.0 ejecuta todo en CPU utilizando las funciones matriciales optimizadas de MetaTrader 5 (la aceleración OpenCL sigue en el roadmap, sin fecha).
+- **Sin Aceleración GPU / OpenCL**: la versión actual v0.9.0-rc1 ejecuta todo en CPU utilizando las funciones matriciales optimizadas de MetaTrader 5 (la aceleración OpenCL sigue en el roadmap, sin fecha).
 - **Enfoque en Series Temporales 1D**: No contiene capas de visión por computador 2D (Conv2D). Soporta Densas, LSTM, GRU, Conv1D, MaxPool1D, LayerNorm, self-attention 1D y grafos DAG.
 
 ---
