@@ -11,16 +11,17 @@ OWNERSHIP & DUAL-LICENSING AUTHORITY
 
 1. Primary Title:
    All original source code, architecture designs, documentation, and tooling in
-   the ForgeAI framework are copyrighted works owned by ikhode ("Primary Copyright Holder").
+   the ForgeAI framework created by ikhode ("Primary Copyright Holder") are protected
+   by applicable copyright laws.
 
 2. Licensing Authority:
-   The Primary Copyright Holder reserves the sole and exclusive right to offer,
-   grant, re-license, and sublicense ForgeAI under commercial, enterprise, or
-   alternative proprietary license agreements, alongside the open-source GNU
-   Affero General Public License v3 (AGPL-3.0-only).
+   The Primary Copyright Holder holds full authority to grant, re-license, and sublicense
+   ForgeAI under commercial, enterprise, OEM, or custom license agreements alongside
+   the open-source GNU Affero General Public License v3 (AGPL-3.0-only).
 
 3. Contributions:
    All third-party contributions to ForgeAI are accepted under the terms of the
    ForgeAI Contributor License Agreement (CLA) outlined in CONTRIBUTING.md,
-   ensuring that the Primary Copyright Holder retains full legal title and authority
-   to license the collective work under both open-source and commercial terms.
+   granting the Primary Copyright Holder perpetual, sublicensable, and worldwide
+   authority to distribute and license the collective work under both open-source
+   and commercial terms while contributors retain copyright ownership of their individual contributions.
