@@ -2,7 +2,7 @@
 //|                                                       ForgeAI.mqh |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai        |
-//|                                          License: MIT             |
+//|                                          License: Dual AGPLv3/Commercial |
 //+------------------------------------------------------------------+
 //  PUBLIC API: this header is the ONLY supported entry point.
 //  Include it and nothing else:

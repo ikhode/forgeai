@@ -382,9 +382,15 @@ before publication.
 | `Bench_Inference` | 15 | Frozen inference latency and throughput assertions |
 | **Total** | **617** | **617 passed, 0 failed, 1 warning** |
 
-The single warning is `Audit01` flagging the `AF_SOFTMAX` derivative discussed in
-section 5. It is a documented limitation, not a failure, and the suite quantifies
-it rather than hiding it.
+The single warning is `Audit01`, and it is the only warning in the entire
+matrix - the same line in every one of its runs. The check trains a softmax
+output layer and compares its analytic gradient against a numerical one: the two
+disagree above `1e-4`, because `AF_SOFTMAX` inside `CDenseLayer` uses the
+elementwise derivative `y*(1-y)` instead of the full Jacobian, so the suite says
+so instead of quietly passing. That is a documented limitation of a
+configuration the library does not recommend (section 5 explains the supported
+route), not a defect in the supported path - and it is exactly the kind of
+finding a suite that hides warnings would have dropped.
 
 The checks that count are the ones that could fail. `Audit04` compares the
 library's backpropagation against ordinary least squares solved by Newton's
@@ -427,6 +433,6 @@ The finished version of everything in this article is
 it in the Strategy Tester, and then change it — the features, the horizon, the
 threshold. That is the whole point of a framework you can step through.
 
-ForgeAI is open source (MIT) and under active development. If you find a bug, want a new layer, or have benchmarks from your hardware, contributions and issues are very welcome. Bug reports that come with a failing check are the most useful thing you can send.
+ForgeAI is open source (AGPLv3 / Dual-Licensed) and under active development. If you find a bug, want a new layer, or have benchmarks from your hardware, contributions and issues are very welcome. Bug reports that come with a failing check are the most useful thing you can send.
 
 **Repository:** https://github.com/ikhode/forgeai

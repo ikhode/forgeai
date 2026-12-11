@@ -17,7 +17,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.9.0--rc1-orange" alt="version">
   <img src="https://img.shields.io/badge/build-6230%20x64-green" alt="build">
-  <img src="https://img.shields.io/badge/license-MIT-blue" alt="license">
+  <img src="https://img.shields.io/badge/license-AGPLv3%20%7C%20Commercial-blue" alt="license">
   <img src="https://img.shields.io/badge/platform-MetaTrader%205-purple" alt="platform">
   <a href="https://github.com/sponsors/ikhode"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=github" alt="Sponsor ikhode"></a>
   <a href="https://github.com/ikhode/forgeai/actions/workflows/forgeai-ci.yml"><img src="https://github.com/ikhode/forgeai/actions/workflows/forgeai-ci.yml/badge.svg" alt="ForgeAI CI"></a>
@@ -256,4 +256,4 @@ Contributions are welcome, especially:
 - MQL5 community: [MQL5 Article & CodeBase Draft](docs/mql5_article_draft.md)
 ## License
 
-MIT © ForgeAI Contributors. See [LICENSE](LICENSE).
+Dual-licensed under **GNU AGPLv3** (Open Source / Community) and **Commercial License** (Proprietary / Closed-Source Commercial integration). See [LICENSE](LICENSE) for details.
