@@ -69,3 +69,13 @@ docs: short description        # documentation only
 refactor: short description    # code refactor
 test: short description        # tests
 ```
+
+---
+
+## Contributor License Agreement (CLA)
+
+By submitting a Pull Request or code contribution to ForgeAI, you agree to the following terms:
+
+1. **Grant of License**: You grant the primary copyright holder (`ikhode`) a perpetual, worldwide, non-exclusive, sublicensable, royalty-free license to use, reproduce, modify, display, perform, sublicense, and distribute your contribution.
+2. **Dual Licensing Authority**: You acknowledge and agree that your contribution may be incorporated into ForgeAI and distributed under both open-source licenses ([GNU AGPL-3.0-only](LICENSE)) and proprietary [Commercial Licenses](LICENSE-COMMERCIAL.md) granted by the primary copyright holder.
+3. **Original Work**: You represent that your contribution is your original creation and that you have full legal right to grant these permissions.
