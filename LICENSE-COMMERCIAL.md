@@ -40,7 +40,8 @@ Commercial License terms, rights, and scope are defined in individual contracts 
 
 Commercial licenses are negotiated directly on a case-by-case basis depending on your business model, deployment scale, and specific integration requirements.
 
-For confidential commercial inquiries, enterprise licensing, or partnership discussions, please contact:
+For commercial inquiries, enterprise licensing, or partnership discussions within GitHub:
 
-- **Commercial Contact Email**: `licensing@forgeai.dev` (or private maintainer contact via GitHub)
-- **Official Repository**: [https://github.com/ikhode/forgeai](https://github.com/ikhode/forgeai)
+- **Primary Maintainer Profile**: [https://github.com/ikhode](https://github.com/ikhode)
+- **GitHub Repository**: [https://github.com/ikhode/forgeai](https://github.com/ikhode/forgeai)
+- **GitHub Inquiries**: Request a commercial license discussion via [GitHub Maintainer Profile](https://github.com/ikhode) or [ForgeAI GitHub Discussions](https://github.com/ikhode/forgeai/discussions).
