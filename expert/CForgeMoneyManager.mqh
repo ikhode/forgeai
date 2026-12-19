@@ -4,7 +4,27 @@
 //+------------------------------------------------------------------+
 #property copyright "ForgeAI Framework"
 #property link      "https://github.com/forgeai"
-#property version   "1.00"
+#property version   "1.01"
+
+#ifndef FORGEAI_MONEY_MANAGER_MQH
+#define FORGEAI_MONEY_MANAGER_MQH
+
+//+------------------------------------------------------------------+
+//| Decimales necesarios para representar el paso de volumen del     |
+//| broker. SYMBOL_VOLUME_STEP no siempre es una potencia de 10      |
+//| (p. ej. 0.25 o 0.5); derivar los decimales por umbrales o por    |
+//| -log10(step) produce volumenes fuera de paso (0.25 -> 0.3) y el  |
+//| servidor rechaza la orden. Este helper es el unico lugar donde   |
+//| se calcula esa precision.                                        |
+//+------------------------------------------------------------------+
+inline int ForgeAIVolumeDigits(const double step)
+  {
+   if(step <= 0.0) return(2);
+   int    d = 0;
+   double s = step;
+   while(d < 8 && MathAbs(s - MathRound(s)) > 1e-9) { s *= 10.0; d++; }
+   return(d);
+  }
 
 class CForgeMoneyManager
   {
@@ -49,7 +69,7 @@ public:
       if(maxL <= 0.0) maxL = 100.0;
       if(step <= 0.0) step = 0.01;
 
-      const int vd = (int)MathMax(0.0, MathRound(-MathLog10(step)));
+      const int vd = ForgeAIVolumeDigits(step);
       double l = NormalizeDouble(MathFloor(lots / step + 1e-9) * step, vd);
       return(MathMin(maxL, MathMax(minL, l)));
      }
@@ -66,3 +86,5 @@ public:
       return(NormalizeLots(lots * freeM / margin));
      }
   };
+
+#endif // FORGEAI_MONEY_MANAGER_MQH

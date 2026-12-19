@@ -38,6 +38,11 @@ public:
       double bc1 = 1.0 - MathPow(m_beta1, t);
       double bc2 = 1.0 - MathPow(m_beta2, t);
 
+      // Un gradiente no finito envenenaria m_hat/v_hat (y por tanto todos los
+      // pasos siguientes) de forma permanente: se descarta el lote entero.
+      for(ulong r0 = 0; r0 < dW.Rows(); r0++)
+         for(ulong c0 = 0; c0 < dW.Cols(); c0++)
+            if(!MathIsValidNumber(dW[r0][c0])) return;
       mW = m_beta1 * mW + (1.0 - m_beta1) * dW;
       vW = m_beta2 * vW + (1.0 - m_beta2) * (dW * dW);
 
@@ -59,6 +64,7 @@ public:
       double bc1 = 1.0 - MathPow(m_beta1, t);
       double bc2 = 1.0 - MathPow(m_beta2, t);
 
+      for(ulong i0 = 0; i0 < db.Size(); i0++) if(!MathIsValidNumber(db[i0])) return;
       mb = m_beta1 * mb + (1.0 - m_beta1) * db;
       vb = m_beta2 * vb + (1.0 - m_beta2) * (db * db);
 

@@ -2,7 +2,7 @@
 //|                                          Audit10_Coverage.mq5    |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai       |
-//|                                          License: MIT            |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 //  AUDIT-10 closes the modules that had no suite of their own:
 //  normalizers, out-of-sample scaler, data utilities, inference engine,

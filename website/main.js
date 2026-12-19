@@ -520,9 +520,9 @@ function generateMQL5CodeSnippet() {
     } else if (layer.type === 'conv1d') {
       code += `model.Add(new CConv1DLayer(${layer.filters}, ${layer.kernel}, 1, false, AF_RELU));\n`;
     } else if (layer.type === 'layernorm') {
-      code += `model.Add(new CLayerNorm(${layer.features || 4}, "layernorm"));\n`;
+      code += `model.Add(new CLayerNorm(1e-5, "layernorm"));\n`;
     } else if (layer.type === 'attention') {
-      code += `model.Add(new CAttentionLayer(${layer.units || 16}, ${layer.timesteps || 10}, ${layer.features || 4}, "attention"));\n`;
+      code += `model.Add(new CAttentionLayer("attention"));\n`;
     } else if (layer.type === 'dense') {
       const actEnum = layer.activation === 'relu' ? 'AF_RELU' : (layer.activation === 'sigmoid' ? 'AF_SIGMOID' : 'AF_LINEAR');
       code += `model.Add(new CDenseLayer(${layer.units}, ${actEnum}, INIT_GLOROT_UNIFORM));\n`;
@@ -688,9 +688,9 @@ function generateFullEAMQL5Code() {
         code += `   model.Add(new CDenseLayer(${layer.filters}, AF_RELU, INIT_GLOROT_UNIFORM));\n`;
       }
     } else if (layer.type === 'layernorm') {
-      code += `   model.Add(new CLayerNorm(${featuresPerStep}, "layernorm${idx+1}"));\n`;
+      code += `   model.Add(new CLayerNorm(1e-5, "layernorm${idx+1}"));\n`;
     } else if (layer.type === 'attention') {
-      code += `   model.Add(new CAttentionLayer(${layer.units || 16}, ${timesteps}, ${featuresPerStep}, "attention${idx+1}"));\n`;
+      code += `   model.Add(new CAttentionLayer("attention${idx+1}"));\n`;
     } else if (layer.type === 'dense') {
       isSequence = false;
       const actEnum = layer.activation === 'relu' ? 'AF_RELU' : (layer.activation === 'sigmoid' ? 'AF_SIGMOID' : 'AF_LINEAR');

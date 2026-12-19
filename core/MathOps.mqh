@@ -2,7 +2,7 @@
 //|                                                      MathOps.mqh |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai           |
-//|                                          License: MIT             |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 #ifndef FORGEAI_MATHOPS_MQH
 #define FORGEAI_MATHOPS_MQH
@@ -13,12 +13,11 @@
 //+------------------------------------------------------------------+
 //| Funciones de Estabilidad Numérica y Prevención de NaN / Inf     |
 //+------------------------------------------------------------------+
+// SafeDiv: returns 0 when the denominator is below eps. A previous version
+// returned a/(sign*eps) (~1e8 for eps=1e-8), which turned a near-zero
+// denominator into an enormous gradient instead of a bounded value.
 inline double SafeDiv(const double a, const double b, const double eps = FORGEAI_EPSILON) {
-   double absB = MathAbs(b);
-   if(absB < eps) {
-      double sign = (b >= 0.0) ? 1.0 : -1.0;
-      return a / (sign * eps);
-   }
+   if(MathAbs(b) < eps) return 0.0;
    return a / b;
 }
 

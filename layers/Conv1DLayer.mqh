@@ -56,7 +56,7 @@ public:
       m_inFeatures = m_inputSize / m_inSeqLen;
       if(m_inFeatures <= 0) m_inFeatures = 1;
 
-      int pad = 0;
+      // (sin relleno explicito: el padding SAME se calcula en Forward)
       if(m_samePadding) {
          m_outSeqLen = (int)MathCeil((double)m_inSeqLen / (double)m_stride);
       } else {
@@ -64,7 +64,6 @@ public:
       }
 
       int fan_in  = m_kernelSize * m_inFeatures;
-      int fan_out = m_filters * m_kernelSize;
 
       InitWeights(m_W, fan_in, m_filters, m_initializer);
       m_b.Init((ulong)m_filters); m_b.Fill(0.0);
@@ -106,8 +105,8 @@ public:
       int Lin = m_inSeqLen;
       int Lout = m_outSeqLen;
       int fan_in = S * Fin;
-
       int pad = 0;
+
       if(m_samePadding) {
          pad = ((Lout - 1) * m_stride + S - Lin) / 2;
          if(pad < 0) pad = 0;
@@ -151,8 +150,8 @@ public:
       int Fin = m_inFeatures;
       int Lin = m_inSeqLen;
       int Lout = m_outSeqLen;
-
       int pad = 0;
+
       if(m_samePadding) {
          pad = ((Lout - 1) * m_stride + S - Lin) / 2;
          if(pad < 0) pad = 0;

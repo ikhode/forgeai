@@ -16,7 +16,7 @@
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.9.0--rc1-orange" alt="version">
-  <img src="https://img.shields.io/badge/build-6230%20x64-green" alt="build">
+  <img src="https://img.shields.io/badge/build-6410%20x64-green" alt="build">
   <img src="https://img.shields.io/badge/license-AGPL--3.0--only%20%7C%20Commercial-blue" alt="license">
   <img src="https://img.shields.io/badge/platform-MetaTrader%205-purple" alt="platform">
   <a href="https://github.com/sponsors/ikhode"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=github" alt="Sponsor ikhode"></a>
@@ -75,7 +75,7 @@ MetaTrader 5 can run ONNX models natively, and for many projects the best workfl
 | `examples/PluginFeatureDemo.mq5` | Reference consumer of the plugin API (script, never trades). |
 | `Scripts/ForgeAI_Audit/` | Canonical source of the test tree (`Audit01`-`Audit13`, `Bench_Inference`, `AuditHarness.mqh`). The installer deploys it to `MQL5/Scripts/ForgeAI_Audit/`, because MetaTrader only runs programs from `MQL5/Scripts`. |
 | `examples/` | Official example EAs, including `MultiClassLSTM_EA.mq5` — the full pipeline from the article. |
-| `docs/roadmap/` | Product vision (ForgeAI Studio). Not a library specification. |
+| `ROADMAP.md` | Product vision (ForgeAI Studio). Not a library specification. |
 
 Every module ships with a suite, and every change must keep
 `Scripts/ForgeAI_Audit/`, `tests/` and `examples/` at **0 errors, 0 warnings**.
@@ -167,7 +167,7 @@ That example also demonstrates the discipline the library is built around: it ev
 
 ## Validation you can reproduce
 
-Trust in a numerical library comes from checks, not claims. ForgeAI ships twelve audit suites plus a benchmark harness that you can run yourself in MetaEditor:
+Trust in a numerical library comes from checks, not claims. ForgeAI ships thirteen audit suites plus a benchmark harness that you can run yourself in MetaEditor:
 
 | Suite                       | What it checks                                                        |
 | --------------------------- | --------------------------------------------------------------------- |
@@ -177,17 +177,19 @@ Trust in a numerical library comes from checks, not claims. ForgeAI ships twelve
 | `Audit04_External`          | closed-form and IRLS/Newton solutions, hand-coded backprop cross-checks |
 | `Audit05_Recurrent`         | LSTM / GRU gradients vs finite differences                            |
 | `Audit06_ConvAndFunctional` | Conv1D, MaxPool1D, functional DAG forward / backward                  |
-| `Audit13_Vision2D` | Conv2D, MaxPool2D, Flatten, CNN training, Save/Load, chart extractor (24 checks) |
+| `Audit13_Vision2D` | Conv2D, MaxPool2D, Flatten, CNN training, Save/Load, chart extractor (27 checks) |
 | `Audit07_FinancialML`       | Sharpe, Sortino, MaxDD, Profit Factor, Walk-Forward & Champion/Challenger |
 | `Audit08_v060`              | LayerNorm, self-attention, LR schedulers, gradient clipping, class weights |
 | `Audit09_Bidirectional`     | BiLSTM / BiGRU shapes, both-direction gradients, `returnSequences` BPTT    |
 | `Audit10_Coverage`          | normalizers, OOS scaler, data utils, inference, replay buffer, SQLite, purged CV, walk-forward, schedulers, checkpoints, encrypted persistence |
+| `Audit11_Database`          | SQLite trade memory: open/close lifecycle, per-symbol and per-timeframe statistics, legacy migration, quote escaping |
+| `Audit12_RuntimeOptimizer`  | runtime parameter search: AddParam validation, guard clauses, promotion margin, Reset() semantics |
 | `Bench_Inference`           | frozen inference latency / throughput assertions                        |
 
 <!-- CI: .github/workflows/forgeai-ci.yml runs the MetaEditor compile gate on a Windows runner when the repository variable METAEDITOR_PATH is set. Local usage: tools/ci/run_audits.ps1 (see docs/ci.md). -->
-Latest recorded matrix (MT5 build 6230 x64, 2026-12-05): **617 checks — 602 in the twelve audit suites plus 15 in `Bench_Inference` — 0 failures, 1 documented warning (overflow-safe softmax).** Every program compiled at 0 errors / 0 warnings immediately before the run, and each suite appends its verdict to the append-only artifact `MQL5/Files/ForgeAI_Audit_Matrix.txt`, so you can regenerate and diff the whole matrix yourself.
+Aggregated matrix (MT5 build 6410 x64, artifact updated 2026-12-14): **644 checks — 629 in the thirteen audit suites plus 15 in `Bench_Inference` — 0 recorded failures, 1 documented warning (overflow-safe softmax).** Every program compiled at 0 errors / 0 warnings immediately before the run, and each suite appends its verdict to the append-only artifact `MQL5/Files/ForgeAI_Audit_Matrix.txt`, so you can regenerate and diff the whole matrix yourself.
 
-Per-suite: `Audit01` 70, `Audit02` 45, `Audit03` 90, `Audit04` 21, `Audit05` 9, `Audit06` 8, `Audit07` 14, `Audit08` 14, `Audit09` 23, `Audit10` 141, `Audit11` 91, `Audit12` 76, `Audit13` 24, `Bench_Inference` 15. `tests/TestKNNQLearning` adds 13 more (verified separately, 13/13) but is not an `AuditHarness` suite, so it is not counted in the 641.
+Per-suite: `Audit01` 70, `Audit02` 45, `Audit03` 90, `Audit04` 21, `Audit05` 9, `Audit06` 8, `Audit07` 14, `Audit08` 14, `Audit09` 23, `Audit10` 141, `Audit11` 91, `Audit12` 76, `Audit13` 27, `Bench_Inference` 15. `tests/TestKNNQLearning` adds 13 more (verified separately, 13/13) but is not an `AuditHarness` suite, so it is not counted in the 644.
 
 > **On the 0.8.0 release:** that matrix was measured on the 0.7.0 numerics, and 0.8.0 does not change them — same layers, optimizers, losses, metrics and artifact schema, so existing weights and replay buffers still load. 0.8.0 adds the kernel layer (identity, diagnostics, plugins), rewrites the champion/challenger promotion rules and hardens the runtime optimizer; `tests/TestKernel.mq5` covers the new contracts. Every program in the tree was recompiled at 0 errors / 0 warnings after the change.
 
@@ -203,7 +205,7 @@ powershell -ExecutionPolicy Bypass -File tools\ci\run_audits.ps1 -SkipRun
 
 <!-- Numbers measured with Bench_Inference v0.7.0 on 2026-12-02; see docs/benchmarks.md for the run context. -->
 
-Measured with `CInferenceEngine` (10,000 calls after warm-up), MT5 build 6230,
+Measured with `CInferenceEngine` (10,000 calls after warm-up) on MT5 build 6230 (historical run; the current compile gate runs on build 6410),
 x64, 16 CPU cores, 16 GB RAM, OpenCL unavailable. Full context and caveats:
 [`docs/benchmarks.md`](docs/benchmarks.md).
 
@@ -231,7 +233,7 @@ Reproduce with `Scripts/ForgeAI_Audit/Bench_Inference.mq5`.
 ForgeAI provides native tools and schemas for developers programming with **LLMs (Cursor, Claude Code, Gemini CLI, AutoGen, CrewAI)**:
 
 - **Remote Cloudflare MCP Server**: Production MCP endpoint live at `https://forgeai-blc.pages.dev/mcp-server` for zero-setup AI tools.
-- **Model Context Protocol (MCP Server)**: Exposes JSON strategy validation (`forgeai_validate_fss`), EA code generation (`forgeai_generate_ea`), system info (`forgeai_get_system_info`), and model architecture analysis (`forgeai_inspect_architecture`).
+- **Model Context Protocol (MCP Server)**: Exposes seven tools: strategy validation (`forgeai_validate_fss`), EA code generation (`forgeai_generate_ea`), system info (`forgeai_get_system_info`), architecture analysis (`forgeai_inspect_architecture`), framework install (`forgeai_install_framework`), MetaEditor compilation (`mql5_compile`) and model inspection (`forgeai_inspect_model`).
 - **ForgeAI Strategy Specification (FSS JSON)**: [`schemas/fss_schema.json`](schemas/fss_schema.json) - Declarative strategy schema preventing code syntax hallucinations.
 - **Agent Skill**: [`skills/forgeai_mql5_skill.md`](skills/forgeai_mql5_skill.md) - Pre-packaged prompt skill for AI coding assistants.
 - **Integration Guide**: [`docs/llm_agent_integration.md`](docs/llm_agent_integration.md) & [`tools/mcp/README.md`](tools/mcp/README.md).

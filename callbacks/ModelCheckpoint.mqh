@@ -2,7 +2,7 @@
 //|                                              ModelCheckpoint.mqh |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai           |
-//|                                          License: MIT             |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 #ifndef FORGEAI_MODELCHECKPOINT_MQH
 #define FORGEAI_MODELCHECKPOINT_MQH

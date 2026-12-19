@@ -2,7 +2,7 @@
 //|                                          Audit11_Database.mq5    |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai       |
-//|                                          License: MIT            |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 //  AUDIT-11 is the dedicated suite for CDatabaseManager, the trade
 //  memory that feeds per-symbol / per-timeframe statistics.

@@ -87,8 +87,8 @@ CBidirectionalGRU(int units, int timesteps=0, int features=0, bool returnSequenc
 `CLayerNorm` normaliza a través de las características para estabilizar el gradiente en arquitecturas profundas y recurrentes. `CAttentionLayer` implementa Auto-Atención Temporal 1D con proyecciones Query, Key, Value escaladas por Softmax.
 
 ```mql5
-CLayerNorm(int size=0, double eps=1e-5, string name="layernorm")
-CAttentionLayer(int size=0, ENUM_INITIALIZER init=INIT_GLOROT_UNIFORM, string name="attention")
+CLayerNorm(double eps=1e-5, string name="layernorm")
+CAttentionLayer(string name="attention")
 ```
 
 ---
@@ -134,10 +134,10 @@ static bool CChartImageExtractor::Extract(long chart_id, int outH, int outW, vec
 
 ```mql5
 CSequential cnn;
-cnn.Add(new CConv2DLayer(8, 3, 1, true, ACTIVATION_RELU, 3, 32, 32, INIT_HE_UNIFORM, "conv1"));
+cnn.Add(new CConv2DLayer(8, 3, 1, true, AF_RELU, 3, 32, 32, INIT_HE_UNIFORM, "conv1"));
 cnn.Add(new CMaxPool2DLayer(2, 2, 8, 32, 32, "pool1"));
 cnn.Add(new CFlattenLayer(8, 16, 16, "flat"));
-cnn.Add(new CDenseLayer(3, ACTIVATION_LINEAR, INIT_GLOROT_UNIFORM, "head"));
+cnn.Add(new CDenseLayer(3, AF_LINEAR, INIT_GLOROT_UNIFORM, "head"));
 cnn.Add(new CSoftmaxLayer("softmax"));
 cnn.Compile(new CAdam(0.001), new CCategoricalCrossEntropy(), new CCategoricalAccuracy());
 cnn.Build(3 * 32 * 32);

@@ -41,7 +41,7 @@ int OnInit()
    // 1. Build or Load Neural Model
    g_model = new CSequential();
    g_model.Add(new CDenseLayer(8, 16, AF_RELU, "dense1"));
-   g_model.Add(new CLayerNorm(16, "norm1"));
+   g_model.Add(new CLayerNorm(1e-5, "norm1"));
    g_model.Add(new CDenseLayer(16, 3, AF_LINEAR, "out"));
    g_model.Add(new CSoftmaxLayer("softmax"));
    
@@ -93,8 +93,8 @@ void OnTick()
 | `CDenseLayer` | `CDenseLayer(int in_dim, int out_dim, ENUM_ACTIVATION act, string name)` | Standard fully-connected layer. |
 | `CLSTMLayer` | `CLSTMLayer(int units, int timesteps, int features, string name)` | Recurrent LSTM layer with BPTT. |
 | `CGRULayer` | `CGRULayer(int units, int timesteps, int features, string name)` | Recurrent GRU layer with verified reset & update gates. |
-| `CLayerNorm` | `CLayerNorm(int features, string name)` | Feature-wise Layer Normalization ($\gamma, \beta$). |
-| `CAttentionLayer` | `CAttentionLayer(int units, int timesteps, int features, string name)` | 1D Temporal Self-Attention layer. |
+| `CLayerNorm` | `CLayerNorm(double eps=1e-5, string name)` | Feature-wise Layer Normalization ($\gamma, \beta$). |
+| `CAttentionLayer` | `CAttentionLayer(string name)` | 1D self-attention over the sequence axis. |
 | `CConv1DLayer` | `CConv1DLayer(int filters, int kernel_size, int stride, string name)` | 1D Convolutional feature extractor. |
 | `CSoftmaxLayer` | `CSoftmaxLayer(string name)` | Softmax probability output layer. |
 

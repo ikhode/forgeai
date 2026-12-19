@@ -2,7 +2,7 @@
 //|                                         ChampionChallenger.mqh |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai       |
-//|                                          License: MIT             |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 //  CChampionChallenger v2 (ForgeAI 0.8.0)
 //

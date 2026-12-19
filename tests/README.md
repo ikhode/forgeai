@@ -90,7 +90,7 @@ AUDIT SUMMARY [<suite>] passed=N failed=M warnings=W => OK|DEFECTS | build <n> x
 ```
 
 Run the whole matrix, then hand that one file to a reviewer. It is the
-difference between "we have 608 checks" and "here is 608 checks, re-run them".
+difference between "we have 644 checks" and "here is 644 checks, re-run them".
 
 ## Rules
 

@@ -3,7 +3,10 @@
 //|                                                                  |
 //|  Missing from v0.4.1 (only BCE/MSE/MAE existed), which made       |
 //|  multi-class classification impossible to train correctly.        |
-//|  Pair it with CSoftmaxLayer: the fused gradient is (p - t).       |
+//|  Pair it with CSoftmaxLayer. CSoftmaxLayer applies the softmax    |
+//|  Jacobian itself, so Gradient() must return the plain dL/dp =     |
+//|  -t/p and NOT the fused (p-t) form: doing both double-counts the  |
+//|  softmax derivative and the loss/gradient no longer match.        |
 //+------------------------------------------------------------------+
 #ifndef FORGEAI_CATEGORICALCROSSENTROPY_MQH
 #define FORGEAI_CATEGORICALCROSSENTROPY_MQH
@@ -49,7 +52,9 @@ public:
       return s;
    }
 
-   // dL/dp (con softmax aguas arriba) = w_i * (p - t) / masa
+   // dL/dp de  -sum_i w_i*t_i*log(p_i) / masa  =>  -w_i*t_i/(p_i*masa)
+   // CSoftmaxLayer aplica el Jacobiano de softmax aguas arriba, por lo
+   // que aqui NO se usa la forma fusionada (p - t).
    void Gradient(const vector &pred, const vector &target, vector &grad) {
       ulong n = MathMin(pred.Size(), target.Size());
       grad.Init(n);
@@ -66,7 +71,8 @@ public:
          double p = MathMax(m_eps, MathMin(1.0, pred[i]));
          double t = MathMax(0.0, MathMin(1.0, target[i]));
          double w = useWeights ? m_classWeights[i] : 1.0;
-         grad[i] = w * (p - t) * inv;
+         // t == 0 aporta cero: evita dividir por una probabilidad minima
+         grad[i] = (t > 0.0) ? (-w * t / p * inv) : 0.0;
       }
    }
 };

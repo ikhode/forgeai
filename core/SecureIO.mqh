@@ -223,9 +223,13 @@ void FAI_Sha256Soft(const uchar &data[], uchar &out[])
 //--- Criptografia
 bool FAI_Sha256(const uchar &data[], uchar &out[])
 {
+   // CryptEncode(method, data, key, result): the hash goes into `out`.
+   // A previous version passed (data, out, nokey), so `out` was used as the
+   // key and the native hash was written to a throw-away array. The check
+   // then always failed and every hash silently used the software fallback.
    uchar nokey[];
    ArrayResize(nokey, 0);
-   if(CryptEncode(CRYPT_HASH_SHA256, data, out, nokey) == 32 && ArraySize(out) == 32)
+   if(CryptEncode(CRYPT_HASH_SHA256, data, nokey, out) == 32 && ArraySize(out) == 32)
       return true;
    FAI_Sha256Soft(data, out);
    return (ArraySize(out) == 32);

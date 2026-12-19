@@ -72,7 +72,7 @@ CSequential *BuildNeuralModel()
    model.Add(new CLSTMLayer(16, 10, 4, false, INIT_GLOROT_UNIFORM, "lstm1"));
 
    // 2. Capa de Normalización e Interconexión Densa
-   model.Add(new CLayerNorm(16, "norm1"));
+   model.Add(new CLayerNorm(1e-5, "norm1"));
    model.Add(new CDenseLayer(16, AF_RELU, INIT_GLOROT_UNIFORM, "dense1"));
 
    // 3. Salida Multiclase 3-Estados (COMPRA, VENTA, ESPERA) con Softmax
@@ -90,7 +90,7 @@ CSequential *BuildNeuralModel()
 ---
 
 ### Paso 3: Congelar el Modelo en el Motor de Inferencia (`CInferenceEngine`)
-Para utilizar el modelo dentro de `OnTick()` sin latencia ni asignación dinámica de memoria, congelamos la red en `CInferenceEngine` (< 2.0 µs por predicción).
+Para utilizar el modelo dentro de `OnTick()` con latencia de microsegundos y asignación ligera, congelamos la red en `CInferenceEngine` (1,2–1,6 µs para un MLP denso; 11–27 µs para modelos recurrentes — ver `docs/benchmarks.md`).
 
 ```mql5
 CInferenceEngine g_engine;
@@ -154,4 +154,4 @@ ForgeAI incluye herramientas avanzadas para evitar el sobreajuste (overfitting) 
 ## 📚 Más Recursos y Ejemplos
 - **Ejemplo Multiclase Completo**: `examples/MultiClassLSTM_EA.mq5` (copia el archivo a `MQL5/Experts/` para compilarlo como EA)
 - **Generador Visual Web**: Abre `website/index.html` para diseñar arquitecturas de red y exportar código MQL5 / JSON.
-- **Suite de Auditoría**: Ejecuta `Scripts/ForgeAI_Audit/Audit01_Core.mq5` a `Audit08_v060.mq5` para validar la precisión matemática.
+- **Suite de Auditoría**: Ejecuta `Scripts/ForgeAI_Audit/Audit01_Core.mq5` a `Audit13_Vision2D.mq5` (mÃ¡s `Bench_Inference.mq5`) para validar la precisión matemática.

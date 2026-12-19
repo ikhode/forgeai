@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
 //|                                            FeatureEvolution.mqh |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
-//|                                          License: MIT             |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 //  CFeatureEvolution: busqueda evolutiva de subconjuntos de features.
 //

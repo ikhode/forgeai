@@ -92,7 +92,7 @@
       <h1><span data-i18n="hero_title_1">Forge Intelligent Strategies</span> <br/><span class="text-gradient" data-i18n="hero_title_2">With Microsecond Latency.</span></h1>
 
       <p class="subtitle" data-i18n="hero_subtitle">
-        100% Open Source (MIT) framework built for quantitative traders and algorithmic developers on MetaTrader 5 who want native neural networks directly inside the terminal — no Python bridge, no DLLs, no latency.
+        100% Open Source (AGPL-3.0-only) framework built for quantitative traders and algorithmic developers on MetaTrader 5 who want native neural networks directly inside the terminal — no Python bridge, no DLLs, no latency.
       </p>
       
       <div class="cta-group">
@@ -577,19 +577,19 @@ dagModel.<span class="code-fn">Build</span>(inputSizes);</code></pre>
           <tbody>
             <tr>
               <td class="metric-name" data-i18n="bench_row1_title">OnTick Hotpath Inferences Latency</td>
-              <td class="val-highlight" data-i18n="bench_row1_fai">&lt; 1.5 microseconds (0.0015 ms)</td>
+              <td class="val-highlight" data-i18n="bench_row1_fai">1.2 â€“ 1.6 Âµs (dense MLP) Â· 11 â€“ 27 Âµs (LSTM/GRU/BiLSTM/BiGRU)</td>
               <td data-i18n="bench_row1_dll">15 – 45 microseconds</td>
               <td data-i18n="bench_row1_py">2.5 – 15.0 milliseconds</td>
             </tr>
             <tr>
               <td class="metric-name" data-i18n="bench_row2_title">Memory Allocation Lag</td>
-              <td class="val-highlight" data-i18n="bench_row2_fai">0 bytes allocated during OnTick()</td>
+              <td class="val-highlight" data-i18n="bench_row2_fai">Allocation-light frozen path (no per-tick allocation for the shipped topologies; not guaranteed for every layer)</td>
               <td data-i18n="bench_row2_dll">Buffer copy overhead</td>
               <td data-i18n="bench_row2_py">JSON/IPC Serialization overhead</td>
             </tr>
             <tr>
               <td class="metric-name" data-i18n="bench_row3_title">CPU Tick Throughput</td>
-              <td class="val-highlight" data-i18n="bench_row3_fai">&gt; 650,000 ticks / second</td>
+              <td class="val-highlight" data-i18n="bench_row3_fai">632k â€“ 833k preds/s (dense MLP) Â· 36.8k â€“ 45.9k preds/s (BiGRU)</td>
               <td data-i18n="bench_row3_dll">~ 50,000 ticks / second</td>
               <td data-i18n="bench_row3_py">~ 400 ticks / second</td>
             </tr>
@@ -814,7 +814,7 @@ dagModel.<span class="code-fn">Build</span>(inputSizes);</code></pre>
             </div>
             <div class="summary-details">
               <span id="summary-model-text">Architecture: BiLSTM(16) ➔ LayerNorm ➔ Dense(16) ➔ Softmax</span>
-              <span class="summary-status" data-i18n="summary_ready">✓ Production Ready v0.9.0-rc1</span>
+              <span class="summary-status" data-i18n="summary_ready">✓ Release Candidate 1 — v0.9.0-rc1</span>
             </div>
           </div>
 
@@ -1164,7 +1164,7 @@ dagModel.<span class="code-fn">Build</span>(inputSizes);</code></pre>
             <span class="faq-icon">+</span>
           </button>
           <div class="faq-answer">
-            <p data-i18n="a1">Yes! ForgeAI is 100% free and open source under the MIT License. You can inspect the code, modify it, and deploy it for live trading without licensing fees or commercial restrictions.</p>
+            <p data-i18n="a1">Yes! ForgeAI is 100% free and open source under AGPL-3.0-only. You can inspect the code, modify it and deploy it, subject to the AGPL source-availability terms; a separate commercial licence is available for closed-source products.</p>
           </div>
         </div>
 
@@ -1248,7 +1248,7 @@ dagModel.<span class="code-fn">Build</span>(inputSizes);</code></pre>
         <a href="#" class="brand">
           <img src="/forgeai-logo.svg" alt="ForgeAI Logo" class="brand-logo-img" />
         </a>
-        <p data-i18n="footer_desc">100% Open Source (MIT License) native deep learning framework for MQL5 & MetaTrader 5.</p>
+        <p data-i18n="footer_desc">100% Open Source (AGPL-3.0-only / Commercial) native deep learning framework for MQL5 & MetaTrader 5.</p>
       </div>
 
       <div class="footer-links-grid">
@@ -1271,14 +1271,14 @@ dagModel.<span class="code-fn">Build</span>(inputSizes);</code></pre>
         <div class="footer-col">
           <h4 data-i18n="col_ecosystem">Ecosystem</h4>
           <a href="https://github.com/ikhode/forgeai" target="_blank" rel="noopener">ikhode/forgeai</a>
-          <a href="https://github.com/ikhode/forgeai/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer_mit">MIT License</a>
+          <a href="https://github.com/ikhode/forgeai/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer_mit">AGPL-3.0-only / Commercial</a>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
       <div class="container">
-        <p data-i18n="copyright">&copy; 2026 ForgeAI Contributors. Released under the MIT License.</p>
+        <p data-i18n="copyright">&copy; 2026 ForgeAI Contributors. Released under AGPL-3.0-only, or a commercial licence by written agreement.</p>
       </div>
     </div>
   </footer>

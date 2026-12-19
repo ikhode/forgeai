@@ -6,6 +6,8 @@
 //|  layer uses the correct Jacobian-vector product                   |
 //|      dL/dz_i = y_i * (g_i - sum_j g_j y_j)                        |
 //|  so it composes correctly with ANY loss (MSE, MAE, BCE, CCE).     |
+//|  CCategoricalCrossEntropy::Gradient() therefore returns dL/dp =   |
+//|  -t/p (not the fused p-t form) and the Jacobian is applied once.  |
 //+------------------------------------------------------------------+
 #ifndef FORGEAI_SOFTMAXLAYER_MQH
 #define FORGEAI_SOFTMAXLAYER_MQH

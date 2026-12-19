@@ -8,7 +8,7 @@ version = "0.9.0rc1"
 description = "Official Model Context Protocol (MCP) Server for MetaTrader 5 Quantitative Trading & Deep Learning"
 readme = "tools/mcp/README.md"
 requires-python = ">=3.8"
-license = { text = "MIT" }
+license = { text = "AGPL-3.0-only OR LicenseRef-ForgeAI-Commercial" }
 authors = [
     { name = "ForgeAI Framework Team", email = "info@forgeai.dev" }
 ]
@@ -27,7 +27,7 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Financial and Insurance Industry",
-    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: GNU Affero General Public License v3",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",

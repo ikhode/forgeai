@@ -2,7 +2,7 @@
 //|                                        Audit07_FinancialML.mq5    |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai           |
-//|                                          License: MIT             |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 #property copyright "ForgeAI Contributors"
 #property link      "https://github.com/ikhode/forgeai"

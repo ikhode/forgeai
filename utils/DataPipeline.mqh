@@ -2,7 +2,7 @@
 //|                                                 DataPipeline.mqh |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai           |
-//|                                          License: MIT             |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 #ifndef FORGEAI_DATAPIPELINE_MQH
 #define FORGEAI_DATAPIPELINE_MQH
@@ -85,6 +85,10 @@ public:
 
    bool SetMeanStd(const vector &mean, const vector &std) {
       if(mean.Size() == 0 || mean.Size() != std.Size()) return false;
+      // std <= 0 provocaba division por cero en Transform(): el Inf resultante
+      // lo convertia Sanitize() en 0 sin avisar. Se rechaza el estado.
+      for(ulong i = 0; i < std.Size(); i++)
+         if(!MathIsValidNumber(std[i]) || std[i] <= 0.0) return false;
       m_mean = mean;
       m_std  = std;
       m_isFitted = true;

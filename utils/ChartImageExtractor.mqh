@@ -36,7 +36,10 @@ private:
 public:
    static bool Extract(const long chart_id, const int outH, const int outW,
                        vector &out_vector, const string tmpFile="forgeai_chart_tmp.bmp") {
-      ulong totalSize = (ulong)(3 * outH * outW);
+      // Validar antes de multiplicar: 3*outH*outW en int desborda con valores
+      // negativos o grandes y reservaba memoria absurda via cast a ulong.
+      if(outH <= 0 || outW <= 0 || (long)outH * (long)outW > 16777216) return false;
+      ulong totalSize = (ulong)3 * (ulong)outH * (ulong)outW;
       out_vector.Init(totalSize);
       out_vector.Fill(0.0);
 
@@ -51,7 +54,17 @@ public:
       if(!ChartScreenShot(cid, file, shotW, shotH, ALIGN_RIGHT)) return false;
 
       uchar raw[];
-      int fh = FileOpen(file, FILE_READ | FILE_BIN);
+      int fh = INVALID_HANDLE;
+      // ChartScreenShot() es asincrona: el BMP puede no existir aun.
+      bool canSleep = (MQLInfoInteger(MQL_PROGRAM_TYPE) != PROGRAM_INDICATOR);
+      for(int attempt = 0; attempt < 20; attempt++) {
+         if(FileIsExist(file)) {
+            fh = FileOpen(file, FILE_READ | FILE_BIN);
+            if(fh != INVALID_HANDLE) break;
+         }
+         if(!canSleep) break;
+         Sleep(50);
+      }
       if(fh == INVALID_HANDLE) { FileDelete(file); return false; }
       ulong read = FileReadArray(fh, raw, 0, WHOLE_ARRAY);
       FileClose(fh);

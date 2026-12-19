@@ -4,9 +4,14 @@
 //+------------------------------------------------------------------+
 #property copyright "ForgeAI Framework"
 #property link      "https://github.com/forgeai"
-#property version   "1.00"
+#property version   "1.01"
+
+#ifndef FORGEAI_EXPERT_MONEY_MQH
+#define FORGEAI_EXPERT_MONEY_MQH
 
 #include <Expert/ExpertMoney.mqh>
+//  ForgeAIVolumeDigits(): precision de volumen derivada del step real.
+#include <ForgeAI/expert/CForgeMoneyManager.mqh>
 
 class CForgeExpertMoney : public CExpertMoney
   {
@@ -47,20 +52,14 @@ public:
       if(step <= 0.0) step = 0.01;
 
       // Redondear al paso de volumen exacto del broker
-      double l = MathFloor(lots / step + 1e-8) * step;
+      const int vd = ForgeAIVolumeDigits(step);
+      double l = NormalizeDouble(MathFloor(lots / step + 1e-8) * step, vd);
 
       // Ajustar a limites minimo y maximo del broker
       if(l < minL) l = minL;
       if(l > maxL) l = maxL;
 
-      // Redondear decimales segun precision de step
-      int digits = 0;
-      if(step < 0.01)       digits = 3;
-      else if(step < 0.1)   digits = 2;
-      else if(step < 1.0)   digits = 1;
-      else                  digits = 0;
-
-      return(NormalizeDouble(l, digits));
+      return(NormalizeDouble(l, vd));
      }
 
    double MinLots(void) { return(NormalizeLots(0.0)); }
@@ -88,3 +87,5 @@ public:
       return(MinLots());
      }
   };
+
+#endif // FORGEAI_EXPERT_MONEY_MQH

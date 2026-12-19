@@ -2,7 +2,7 @@
 //|                                              InferenceEngine.mqh |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai           |
-//|                                          License: MIT             |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 #ifndef FORGEAI_INFERENCEENGINE_MQH
 #define FORGEAI_INFERENCEENGINE_MQH
@@ -32,6 +32,7 @@ public:
 
    // Congela el modelo validando la forma de entrada/salida
    bool Freeze(CSequential *model) {
+      m_isFrozen = false;   // un intento fallido no debe dejar el motor congelado
       if(model == NULL || !model.IsBuilt()) return false;
       m_sourceModel = model;
 

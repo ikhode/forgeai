@@ -77,7 +77,7 @@ export const translations = {
     step3_title: "Define & Train Architecture",
     step3_desc: "Construct a sequential model with LSTM, GRU, Bidirectional, Conv1D, LayerNorm, Attention, or Dense layers, compile with Adam or AdamW, and fit using MQL5 matrices.",
     step4_title: "Execute Live In OnTick()",
-    step4_desc: "Freeze your model into <code>CInferenceEngine</code> for real-time tick signals with &lt; 1.5 µs latency during live execution.",
+    step4_desc: "Frieren Sie Ihr Modell in der <code>CInferenceEngine</code> ein, um Echtzeit-Signale mit 1,2–1,6 µs (dense MLP) bzw. 11–27 µs (rekurrent) zu erhalten.",
 
     // Docs Hub Section
     docshub_title: "Architecture & Documentation Hub",
@@ -102,7 +102,7 @@ export const translations = {
     bench_col_dll: "DLL Interop / ONNX",
     bench_col_python: "Python Socket / Web API",
     bench_row1_title: "OnTick Hotpath Inferences Latency",
-    bench_row1_fai: "&lt; 1.5 microseconds (0.0015 ms)",
+    bench_row1_fai: "1.2 – 1.6 µs (dense MLP)",
     bench_row1_dll: "15 – 45 microseconds",
     bench_row1_py: "2.5 – 15.0 milliseconds",
     bench_row2_title: "Memory Allocation Lag",
@@ -227,7 +227,7 @@ export const translations = {
     footer_github: "GitHub Repository",
     footer_mql5: "MetaTrader 5 MQL5",
     footer_eas: "Production EAs",
-    footer_mit: "AGPLv3 / Dual License",
+    footer_mit: "AGPL-3.0-only / Commercial",
     copyright: "© 2025-2026 ikhode. Distributed under AGPL-3.0-only & Commercial License."
   },
 
@@ -459,7 +459,7 @@ export const translations = {
     footer_github: "Repositorio GitHub",
     footer_mql5: "MetaTrader 5 MQL5",
     footer_eas: "EAs en Producción",
-    footer_mit: "Licencia Dual (AGPLv3 / Comercial)",
+    footer_mit: "AGPL-3.0-only / Comercial",
     copyright: "© 2025-2026 ikhode. Publicado bajo Licencia AGPL-3.0-only y Comercial."
   },
 
@@ -479,7 +479,7 @@ export const translations = {
     hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Auditoria Verificada: 617 testes automáticos, 12 suítes + benchmark - 100% Aprovado ↗</a>",
     hero_title_1: "Forje Estratégias Inteligentes",
     hero_title_2: "Com Latência de Microssegundos.",
-    hero_subtitle: "Framework 100% Código Aberto (Licença MIT) criado para traders quantitativos e desenvolvedores algorítmicos no MetaTrader 5 que desejam redes neurais nativas dentro do terminal — sem Python nem DLLs em runtime, sem latência.",
+    hero_subtitle: "Framework 100% Código Aberto (Licença AGPL-3.0-only / Comercial) criado para traders quantitativos e desenvolvedores algorítmicos no MetaTrader 5 que desejam redes neurais nativas dentro do terminal — sem Python nem DLLs em runtime, sem latência.",
     btn_get_started: "Começar Agora",
     btn_model_builder: "Gerador de EAs Studio",
     hero_os_detected: "Auto-Detectado:",
@@ -651,7 +651,7 @@ export const translations = {
     faq_title: "Perguntas Frequentes",
     faq_subtitle: "Perguntas comuns sobre o framework ForgeAI, licenciamento e implementação no MetaTrader 5.",
     q1: "O ForgeAI é gratuito e de código aberto?",
-    a1: "Sim! O ForgeAI é 100% gratuito e de código aberto sob a Licença MIT. Você pode inspecionar, modificar e usar em trading ao vivo sem taxas de licença.",
+    a1: "Sim! O ForgeAI é 100% gratuito e de código aberto sob a Licença AGPL-3.0-only / Comercial. Você pode inspecionar, modificar e usar em trading ao vivo sujeito aos termos da AGPL, com licença comercial separada para produtos de código fechado.",
     q2: "O ForgeAI requer Python, ONNX ou dependências DLL externas?",
     a2: "Não! O ForgeAI é 100% escrito em MQL5 nativo usando funções matriciais de alto desempenho do MT5. Não requer Python, DLLs ou APIs externas. As ferramentas opcionais de tools/bridge/ apenas convertem ficheiros de pesos e nunca são carregadas no terminal.",
     q3: "Funciona no MetaTrader 4 (MT4) ou apenas no MetaTrader 5 (MT5)?",
@@ -684,15 +684,15 @@ export const translations = {
     meta_purged_active: "CV Purgado: Ativo",
 
     // Footer
-    footer_desc: "Framework 100% Código Aberto (Licença MIT) de aprendizado profundo de alto desempenho para MQL5 e MetaTrader 5.",
+    footer_desc: "Framework 100% Código Aberto (Licença AGPL-3.0-only / Comercial) de aprendizado profundo de alto desempenho para MQL5 e MetaTrader 5.",
     col_nav: "Navegação",
     col_resources: "Recursos",
     col_ecosystem: "Ecossistema",
     footer_github: "Repositório GitHub",
     footer_mql5: "MetaTrader 5 MQL5",
     footer_eas: "EAs em Produção",
-    footer_mit: "Licença MIT",
-    copyright: "© 2026 Contribuidores do ForgeAI. Publicado sob a Licença MIT."
+    footer_mit: "Licença AGPL-3.0-only / Comercial",
+    copyright: "© 2026 Contribuidores do ForgeAI. Publicado sob a Licença AGPL-3.0-only / Comercial."
   },
 
   ru: {
@@ -711,7 +711,7 @@ export const translations = {
     hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Проверенный аудит: 617 автотестов, 12 сюит + бенчмарк - 100% пройдено ↗</a>",
     hero_title_1: "Интеллектуальные Стратегии",
     hero_title_2: "С Нулевой Задержкой.",
-    hero_subtitle: "100% Open Source (MIT) фреймворк для квант-трейдеров и алгоритмических разработчиков в MetaTrader 5, которым нужны нативные нейросети прямо внутри терминала — без Python в рантайме, без DLL, без задержек.",
+    hero_subtitle: "100% Open Source (AGPL-3.0-only) фреймворк для квант-трейдеров и алгоритмических разработчиков в MetaTrader 5, которым нужны нативные нейросети прямо внутри терминала — без Python в рантайме, без DLL, без задержек.",
     btn_get_started: "Начать Работу",
     btn_model_builder: "Генератор EA Studio",
     hero_os_detected: "Авто-определение:",
@@ -883,7 +883,7 @@ export const translations = {
     faq_title: "Часто Задаваемые Вопросы",
     faq_subtitle: "Ответы на популярные вопросы о фреймворке ForgeAI, лицензии и его интеграции в MetaTrader 5.",
     q1: "Является ли ForgeAI бесплатным и с открытым исходным кодом?",
-    a1: "Да! ForgeAI на 100% бесплатен и распространяется под лицензией MIT. Вы можете проверять код, модифицировать его и использовать в реальной торговле без лицензионных платежей.",
+    a1: "Да! ForgeAI на 100% бесплатен и распространяется под лицензией AGPL-3.0-only. Вы можете проверять код, модифицировать его и использовать в реальной торговле с соблюдением условий AGPL; для закрытых продуктов доступна отдельная коммерческая лицензия.",
     q2: "Требует ли ForgeAI установки Python, ONNX или внешних DLL?",
     a2: "Нет! ForgeAI написан на 100% на нативном MQL5 с использованием матричных функций MT5. Он работает с 0 DLL и без сторонних веб-API. Необязательные утилиты в tools/bridge/ только конвертируют файлы весов и не загружаются терминалом.",
     q3: "Работает ли фреймворк в MetaTrader 4 (MT4) или только в MetaTrader 5 (MT5)?",
@@ -916,15 +916,15 @@ export const translations = {
     meta_purged_active: "Очищенная КВ: Активна",
 
     // Footer
-    footer_desc: "100% Open Source (MIT License) нативный фреймворк глубокого обучения для MQL5 и MetaTrader 5.",
+    footer_desc: "100% Open Source (AGPL-3.0-only License) нативный фреймворк глубокого обучения для MQL5 и MetaTrader 5.",
     col_nav: "Навигация",
     col_resources: "Ресурсы",
     col_ecosystem: "Экосистема",
     footer_github: "Репозиторий GitHub",
     footer_mql5: "MetaTrader 5 MQL5",
     footer_eas: "Роботы в Продакшн",
-    footer_mit: "Лицензия MIT",
-    copyright: "© 2026 Разработчики ForgeAI. Распространяется под лицензией MIT."
+    footer_mit: "Лицензия AGPL-3.0-only",
+    copyright: "© 2026 Разработчики ForgeAI. Распространяется под лицензией AGPL-3.0-only."
   },
 
   zh: {
@@ -943,7 +943,7 @@ export const translations = {
     hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>审计验证: 617 项自动化测试，12 个套件 + 基准测试 - 100% 通过 ↗</a>",
     hero_title_1: "构建智能量化交易策略",
     hero_title_2: "实现零延迟执行。",
-    hero_subtitle: "100% 开源 (MIT 协议) 框架，专为 MetaTrader 5 上的量化交易员与算法开发者打造 — 运行时无需 Python 桥接、无需 DLL、零延迟。",
+    hero_subtitle: "100% 开源 (AGPL-3.0-only 协议) 框架，专为 MetaTrader 5 上的量化交易员与算法开发者打造 — 运行时无需 Python 桥接、无需 DLL、零延迟。",
     btn_get_started: "立即开始",
     btn_model_builder: "EA 生成器工作站",
     hero_os_detected: "自动检测:",
@@ -1115,7 +1115,7 @@ export const translations = {
     faq_title: "常见问题解答",
     faq_subtitle: "关于 ForgeAI 框架、授权许可及其在 MetaTrader 5 中实现的常见疑问。",
     q1: "ForgeAI 是免费且开源的吗？",
-    a1: "是的！ForgeAI 100% 免费且基于 MIT 开源协议发布。您可以自由查看代码、修改并用于实盘交易，无任何授权费用或商业限制。",
+    a1: "是的！ForgeAI 100% 免费且基于 AGPL-3.0-only 开源协议发布。您可以自由查看代码、修改并用于实盘交易，需遵守 AGPL 的源码开放条款；闭源产品可另购商业授权。",
     q2: "ForgeAI 需要 Python、ONNX 或外部 DLL 依赖吗？",
     a2: "不需要！ForgeAI 100% 由原生 MQL5 编写，无需 Python、DLL 或外部 Web API，完全杜绝进程间延迟与安全风险。tools/bridge/ 中的可选工具仅用于转换权重文件，运行时不会加载。",
     q3: "支持 MetaTrader 4 (MT4) 还是仅支持 MetaTrader 5 (MT5)？",
@@ -1148,15 +1148,15 @@ export const translations = {
     meta_purged_active: "净化交叉验证: 激活",
 
     // Footer
-    footer_desc: "100% 开源 (MIT 协议) 原生高性能深度学习框架，专为 MQL5 与 MetaTrader 5 打造。",
+    footer_desc: "100% 开源 (AGPL-3.0-only 协议) 原生高性能深度学习框架，专为 MQL5 与 MetaTrader 5 打造。",
     col_nav: "导航",
     col_resources: "资源",
     col_ecosystem: "生态系统",
     footer_github: "GitHub 代码仓库",
     footer_mql5: "MetaTrader 5 MQL5 社区",
     footer_eas: "生产级 EA 示例",
-    footer_mit: "MIT 开源协议",
-    copyright: "© 2026 ForgeAI 贡献者。遵循 MIT 开源协议。"
+    footer_mit: "AGPL-3.0-only 开源协议",
+    copyright: "© 2026 ForgeAI 贡献者。遵循 AGPL-3.0-only 开源协议。"
   },
 
   de: {
@@ -1175,7 +1175,7 @@ export const translations = {
     hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Verifiziertes Audit: 617 automatisierte Tests, 12 Test-Suites + Benchmark - 100% Bestanden ↗</a>",
     hero_title_1: "Schmiede Intelligente Strategien",
     hero_title_2: "Mit Mikrosekunden-Latenz.",
-    hero_subtitle: "100% Open-Source (MIT-Lizenz) Framework entwickelt für Quant-Trader und Entwickler auf MetaTrader 5, die native neuronale Netze direkt im Terminal nutzen möchten — ohne Python zur Laufzeit, ohne DLLs, ohne Latenz.",
+    hero_subtitle: "100% Open-Source (AGPL-3.0-only-Lizenz) Framework entwickelt für Quant-Trader und Entwickler auf MetaTrader 5, die native neuronale Netze direkt im Terminal nutzen möchten — ohne Python zur Laufzeit, ohne DLLs, ohne Latenz.",
     btn_get_started: "Jetzt Starten",
     btn_model_builder: "EA Studio Generator",
     hero_os_detected: "Automatisch erkannt:",
@@ -1237,7 +1237,7 @@ export const translations = {
     step3_title: "Architektur Definieren & Trainieren",
     step3_desc: "Bauen Sie ein sequentielles Modell mit LSTM-, GRU-, Bidirektional-, Conv1D-, LayerNorm-, Attention- oder Dense-Schichten und trainieren Sie mit MQL5-Matrizen.",
     step4_title: "Live in OnTick() Ausführen",
-    step4_desc: "Frieren Sie Ihr Modell in der <code>CInferenceEngine</code> für Echtzeit-Signals mit &lt; 1.5 µs Latenz ein.",
+    step4_desc: "Frieren Sie Ihr Modell in der <code>CInferenceEngine</code> für Echtzeit-Signals mit &lt; 1,2–1,6 µs (dense) bzw. 11–27 µs (rekurrent) ein.",
 
     // Docs Hub Section
     docshub_title: "Architektur & Dokumentations-Zentrum",
@@ -1347,13 +1347,13 @@ export const translations = {
     faq_title: "Häufig Gestellte Fragen",
     faq_subtitle: "Häufige Fragen zum ForgeAI Framework, der Lizenz und der Implementierung in MetaTrader 5.",
     q1: "Ist ForgeAI kostenlos und Open-Source?",
-    a1: "Ja! ForgeAI ist zu 100% kostenlos und Open-Source unter der MIT-Lizenz. Sie können den Code frei einsehen, anpassen und ohne Lizenzgebühren im Live-Trading einsetzen.",
+    a1: "Ja! ForgeAI ist zu 100% kostenlos und Open-Source unter der AGPL-3.0-only-Lizenz. Sie können den Code frei einsehen, anpassen und unter den Bedingungen der AGPL einsetzen; für Closed-Source-Produkte gibt es eine separate kommerzielle Lizenz.",
     q2: "Benötigt ForgeAI Python, ONNX oder externe DLL-Abhängigkeiten?",
     a2: "Nein! ForgeAI ist zu 100% in nativem MQL5 geschrieben. Es benötigt kein Python, keine DLLs und keine externen Web-APIs. Die optionalen Werkzeuge in tools/bridge/ konvertieren nur Gewichtsdateien und werden nie im Terminal geladen.",
     q3: "Funktioniert es auf MetaTrader 4 (MT4) oder nur MetaTrader 5 (MT5)?",
     a3: "ForgeAI wurde speziell für MetaTrader 5 (MT5) entwickelt, da es die native 64-Bit Matrix/Vektor-Engine und SQLite-Integration von MT5 nutzt.",
     q4: "Wie schnell ist die Inferenz in OnTick()?",
-    a4: "Mit CInferenceEngine läuft die Vorwärtsprediktion in unter 1.5 Mikrosekunden pro Tick.",
+    a4: "Mit CInferenceEngine läuft die Vorwärtsprediktion in 1,2–1,6 µs (dense MLP) bzw. 11–27 µs (rekurrent) pro Tick.",
     q5: "Benötige ich eine GPU oder Python zum Trainieren von Modellen?",
     a5: "Keine GPU oder Python erforderlich! Modelle können direkt in MQL5 mit nativer Matrix-Backpropagation erstellt und trainiert werden.",
     q6: "Wie funktioniert der Champion-Challenger Rollback-Schutz?",
@@ -1380,14 +1380,14 @@ export const translations = {
     meta_purged_active: "Bereinigte CV: Aktiv",
 
     // Footer
-    footer_desc: "100% Open-Source (MIT-Lizenz) natives High-Performance Deep Learning Framework für MQL5 & MetaTrader 5.",
+    footer_desc: "100% Open-Source (AGPL-3.0-only-Lizenz) natives High-Performance Deep Learning Framework für MQL5 & MetaTrader 5.",
     col_nav: "Navigation",
     col_resources: "Ressourcen",
     col_ecosystem: "Ökosystem",
     footer_github: "GitHub Repository",
     footer_mql5: "MetaTrader 5 MQL5",
     footer_eas: "Produktions-EAs",
-    footer_mit: "MIT-Lizenz",
-    copyright: "© 2026 ForgeAI Entwickler. Veröffentlicht unter der MIT-Lizenz."
+    footer_mit: "AGPL-3.0-only-Lizenz",
+    copyright: "© 2026 ForgeAI Entwickler. Veröffentlicht unter der AGPL-3.0-only-Lizenz."
   }
 };

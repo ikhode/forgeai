@@ -2,7 +2,7 @@
 //|                                                        AdamW.mqh |
 //|                         ForgeAI Deep Learning Framework for MQL5 |
 //|                          https://github.com/ikhode/forgeai           |
-//|                                          License: MIT             |
+//|     Dual AGPL-3.0-only / Commercial      |
 //+------------------------------------------------------------------+
 #ifndef FORGEAI_ADAMW_MQH
 #define FORGEAI_ADAMW_MQH
@@ -126,6 +126,10 @@ public:
       double bc1 = 1.0 - MathPow(m_beta1, t);
       double bc2 = 1.0 - MathPow(m_beta2, t);
 
+      // Descarta el paso si el gradiente recortado no es finito (ver Adam.mqh).
+      for(ulong r0 = 0; r0 < dW_clipped.Rows(); r0++)
+         for(ulong c0 = 0; c0 < dW_clipped.Cols(); c0++)
+            if(!MathIsValidNumber(dW_clipped[r0][c0])) return;
       mW = m_beta1 * mW + (1.0 - m_beta1) * dW_clipped;
       vW = m_beta2 * vW + (1.0 - m_beta2) * (dW_clipped * dW_clipped);
 

@@ -1,4 +1,4 @@
-# Catálogo de Archivos de ForgeAI (v0.8.0)
+# Catálogo de Archivos de ForgeAI (v0.9.0-rc1)
 
 Mapa de módulos y orden de inclusión de la librería **ForgeAI** para MetaTrader 5 (MQL5).
 
@@ -39,7 +39,7 @@ El orden de sus `#include` es arquitectura, no estilo, y codifica las dependenci
 
 ## Inventario por carpeta
 
-Recuento de cabeceras y programas en esta revisión (0.8.0):
+Recuento de cabeceras y programas en esta revisión (0.9.0-rc1):
 
 | Carpeta | `.mqh` | `.mq5` | Contenido |
 |---------|-------:|-------:|-----------|

@@ -296,6 +296,7 @@ def handle_get_system_info():
         "supported_layers": [
             "CDenseLayer", "CLSTMLayer", "CGRULayer", "CBidirectionalLSTM", "CBidirectionalGRU",
             "CConv1DLayer", "CMaxPool1DLayer", "CAttentionLayer", "CLayerNorm", "CDropoutLayer", "CSoftmaxLayer",
+            "CConv2DLayer", "CMaxPool2DLayer", "CFlattenLayer",
         ],
         "supported_optimizers": ["CAdam", "CAdamW", "CRMSProp", "CSGD"],
         "supported_losses": ["CMSE", "CMAE", "CBinaryCrossEntropy", "CCategoricalCrossEntropy"],
@@ -308,7 +309,15 @@ def handle_get_system_info():
             "plugins": "IForgeAIPlugin + CForgeAIPluginRegistry (attach/detach por prioridad)",
             "feature_extension": "IForgeAIFeatureProvider"
         },
-        "capabilities": ["kernel", "plugins", "diagnostics", "identity", "champion_v2"],
+        "capabilities": ["kernel", "plugins", "diagnostics", "identity", "champion_v2", "vision_2d"],
+        "vision_2d": {
+            "layers": ["CConv2DLayer", "CMaxPool2DLayer", "CFlattenLayer"],
+            "extractor": "utils/ChartImageExtractor.mqh (CChartImageExtractor, BMP framebuffer -> RGB [0,1])",
+            "input_layout": "channel-major [C][H][W]",
+            "padding": ["SAME", "VALID"],
+            "activations": ["AF_LINEAR", "AF_RELU", "AF_LRELU", "AF_SIGMOID", "AF_TANH", "AF_ELU"],
+            "validated_by": "Audit13_Vision2D (24 checks: finite-difference gradients, pooling routing, Save/Load)"
+        },
         "champion_challenger": {
             "criteria": ["loss", "accuracy", "sharpe"],
             "resume_persisted_champion": True,

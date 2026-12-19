@@ -17,7 +17,7 @@ metadata:
   description: "Official Cloudflare & Python MCP Server for MetaTrader 5 Deep Learning & Quantitative Trading."
   author: "ForgeAI Framework Team"
   repository: "https://github.com/ikhode/forgeai"
-  license: "MIT"
+  license: "AGPL-3.0-only"
   tags:
     - metatrader5
     - mql5

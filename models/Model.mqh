@@ -179,6 +179,10 @@ public:
       int nInputs = ArraySize(m_inputNodeIndices);
       int nOutputs = ArraySize(m_outputNodeIndices);
 
+      // Gradiente de cada entrada del modelo, recogido durante el recorrido.
+      vector inGrads[];
+      ArrayResize(inGrads, nInputs);
+
       for(int i = 0; i < m_layerCount; i++) {
          m_nodeGradients[i].Init((ulong)m_layers[i].OutputSize());
          m_nodeGradients[i].Fill(0.0);
@@ -222,6 +226,15 @@ public:
          vector gradIn;
          m_layers[i].Backward(layerInput, m_nodeGradients[i], gradIn);
 
+         // Nodo de entrada: gradIn es exactamente dL/dInput de esa entrada.
+         if(nParents == 0) {
+            int matched = -1;
+            for(int inIdx = 0; inIdx < nInputs; inIdx++) {
+               if(m_inputNodeIndices[inIdx] == i) { matched = inIdx; break; }
+            }
+            if(matched >= 0 && gradIn.Size() > 0) inGrads[matched] = gradIn;
+         }
+
          // Distribute gradIn to parent nodes
          if(nParents > 0) {
             int offset = 0;
@@ -236,13 +249,15 @@ public:
          }
       }
 
-      // Format input gradients
+      // Gradient with respect to each model input, as produced by the
+      // corresponding input node during the reverse traversal.
       grad_inputs.Init((ulong)nInputs, 0);
+      int maxInLen = 0;
+      for(int i = 0; i < nInputs; i++) maxInLen = (int)MathMax(maxInLen, (int)inGrads[i].Size());
+      if(maxInLen > 0) grad_inputs.Init((ulong)nInputs, (ulong)maxInLen);
       for(int i = 0; i < nInputs; i++) {
-         int inNode = m_inputNodeIndices[i];
-         int inLen = m_layers[inNode].InputSize();
-         if(grad_inputs.Cols() == 0) grad_inputs.Init((ulong)nInputs, (ulong)inLen);
-         // Input node backward step produced gradIn
+         int len = (int)inGrads[i].Size();
+         for(int k = 0; k < len; k++) grad_inputs[i][k] = inGrads[i][k];
       }
    }
 

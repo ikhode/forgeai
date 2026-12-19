@@ -34,7 +34,7 @@ from forgeai_mcp_server import (
 
 app = MCPApp(
     name="forgeai",
-    version="0.9.0",
+    version="0.9.0-rc1",
     log_level="INFO"
 )
 

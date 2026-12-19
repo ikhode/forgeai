@@ -2,7 +2,7 @@
 //|                                                      Kernel.mqh   |
 //|               ForgeAI Deep Learning Framework for MQL5            |
 //|               https://github.com/ikhode/forgeai                    |
-//|               License: MIT                                        |
+//| AGPL-3.0-only |
 //+------------------------------------------------------------------+
 //  Capa 0 (KERNEL): contratos transversales sin dependencias de
 //  modelos, capas ni feedback. Cualquier modulo del framework puede
