@@ -1,6 +1,16 @@
-# Your First LSTM Neural Network Inside MetaTrader 5 with ForgeAI
+# Your First LSTM Neural Network Inside MetaTrader 5: Training, Validation and Inference with ForgeAI
+
+**Short description (article annotation, ~150 characters):**
+A complete, leakage-aware deep learning pipeline written entirely in MQL5: features, purged split, LSTM training, honest evaluation and frozen inference inside the terminal.
+
+**Keywords:** MQL5, neural networks, LSTM, deep learning, backpropagation, purged cross-validation, look-ahead bias, ONNX, MetaTrader 5.
 
 *From raw bars to a trained, validated and frozen model. The training and inference path is pure MQL5: no DLL, no Python, no external runtime.*
+
+![ForgeAI — deep learning inside MetaTrader 5](./img/fig00_cover.png)
+*Cover: the library, the guarantee and the licence in one frame.*
+
+---
 
 ## Introduction
 
@@ -8,7 +18,7 @@ MetaTrader 5 can run ONNX models natively, and for many projects the best workfl
 
 In this article we build a complete pipeline with [ForgeAI](https://github.com/ikhode/forgeai), an open-source deep learning library written entirely in MQL5. We will:
 
-1. Turn price bars into a windowed, normalized dataset without leaking future information.
+1. Turn price bars into a windowed, normalised dataset without leaking future information.
 2. Define an LSTM classifier with a Keras-like API.
 3. Train it and check that it is actually learning.
 4. Evaluate it on data it has never seen, using a time-aware split.
@@ -16,21 +26,29 @@ In this article we build a complete pipeline with [ForgeAI](https://github.com/i
 
 > **Important:** this tutorial demonstrates the tooling and the correct validation workflow. It is not a trading strategy, and the model you build here should not be expected to be profitable.
 
+### What you will need
+
+| Requirement | Detail |
+| --- | --- |
+| Terminal | MetaTrader 5, any recent build (the snippets below were checked on build 6380, x64) |
+| Editor | MetaEditor, C++-style MQL5 only — no DLL, no Python, no OpenCL required |
+| Data | Any symbol with a few thousand bars of history (5,000 H1 bars is enough) |
+| Time | About 15 minutes to run the snippets; training itself takes milliseconds |
+
+### The pipeline at a glance
+
+![ForgeAI pipeline: bars to features to LSTM to softmax](./img/fig01_pipeline.png)
+*Figure 1 — The five stages of the pipeline. Everything left of the freeze arrow runs inside MetaTrader 5, including the backward pass.*
+
+---
+
 ## Is any of this actually verified?
 
-Short answer: yes, and the evidence is in section 10. ForgeAI ships an
-executable verification matrix instead of a feature list - 617 checks across
-twelve audit suites plus a benchmark harness, all of which you can re-run
-yourself. The suite appends one line per run to a single artifact,
-`MQL5/Files/ForgeAI_Audit_Matrix.txt`, so the claim can be checked instead
-of taken on trust.
+Short answer: yes, and the evidence is in section 10. ForgeAI ships an executable verification matrix instead of a feature list — 617 checks across twelve audit suites plus a benchmark harness, all of which you can re-run yourself. The suite appends one line per run to a single artifact, `MQL5/Files/ForgeAI_Audit_Matrix.txt`, so the claim can be checked instead of taken on trust.
 
-The part that matters: those checks have caught real bugs. The GRU reset gate
-was computed and never applied, so its forward pass was wrong and the published
-benchmark was measuring broken code. `CChampionChallenger` in win-rate mode
-could never promote a model. `CReplayBuffer` silently dropped its anchor set on
-save. A test suite that has never caught anything is either trivial or not
-testing the hard parts.
+The part that matters: those checks have caught real bugs. The GRU reset gate was computed and never applied, so its forward pass was wrong and the published benchmark was measuring broken code. `CChampionChallenger` in win-rate mode could never promote a model. `CReplayBuffer` silently dropped its anchor set on save. A test suite that has never caught anything is either trivial or not testing the hard parts.
+
+---
 
 ## 1. Installation
 
@@ -44,6 +62,9 @@ MQL5/Include/ForgeAI/examples/ <- example EAs (copy to MQL5/Experts/ to compile 
 
 Before writing any code, compile and run `Audit01_Core.mq5` from the Scripts folder. If every check passes, the library compiles and behaves correctly on your terminal build, and you have ruled out installation problems early.
 
+![A real MetaTrader 5 chart used as the data source](./img/fig07_terminal_gold.png)
+*Figure 2 — A real broker feed (GOLD, M15). Nothing in this article is trained on synthetic data: the features in section 2 are computed from bars exactly like these.*
+
 > **What the repository does not contain.** No trading strategy. The framework
 > ships the library, the audit suites, the tests and a small set of examples.
 > They are teaching material, not templates for a live account.
@@ -51,15 +72,17 @@ Before writing any code, compile and run `Audit01_Core.mq5` from the Scripts fol
 > article, and it refuses to initialise unless both stop loss and take profit
 > are greater than zero. `KNNQLearningSignalEA.mq5` also takes SL and TP inputs.
 > `SimpleSignalEA.mq5` and `Ejemplo1.mq5` are deliberately minimal and manage a
-> trailing stop only - they open positions with no stop loss attached, so read
+> trailing stop only — they open positions with no stop loss attached, so read
 > them as plumbing, not as production code. `PluginFeatureDemo.mq5` does not
 > trade at all. Everything else you will see in the community under the name
 > "ForgeAI EA" is someone's strategy, not part of the framework.
 
 > **On the rest of the repository.** `tools/bridge/` contains optional offline
-> Python helpers (numpy <-> ForgeAI weight import) and `tools/mcp/` hosts an MCP
+> Python helpers (numpy ↔ ForgeAI weight import) and `tools/mcp/` hosts an MCP
 > tool server. None of them is called by the library at runtime; they are
 > conveniences for people who also work outside the terminal.
+
+---
 
 ## 2. From bars to features
 
@@ -91,9 +114,16 @@ bool BuildFeatures(const MqlRates &r[], const int i, double &f[])
 }
 ```
 
+Every feature is *scale-free*. That is not a detail: a price level of 1.07 and a price level of 3,650 must produce features of the same magnitude, or the network will learn the instrument's price instead of its behaviour.
+
+---
+
 ## 3. Labels and windows
 
-Each sample is a window of `TIMESTEPS` consecutive bars, flattened into one row of `TIMESTEPS x FEATURES` values. The label depends on what the price does over the next `HORIZON` bars: up by more than a threshold is BUY, down by more than the threshold is SELL, anything else is HOLD.
+Each sample is a window of `TIMESTEPS` consecutive bars, flattened into one row of `TIMESTEPS × FEATURES` values. The label depends on what the price does over the next `HORIZON` bars: up by more than a threshold is BUY, down by more than the threshold is SELL, anything else is HOLD.
+
+![The input window and the label horizon](./img/gif01_sliding_window.gif)
+*Figure 3 (animated) — How one sample is built. A 10-bar window on the left becomes the 10 × 4 matrix on the right; the dashed region is the label horizon. The animation uses generated data for clarity, not market data: the point is the geometry of the sample, not the prices.*
 
 ```cpp
 input double InpThreshold = 0.0005;   // minimum move that counts as BUY/SELL
@@ -139,17 +169,18 @@ bool BuildDataset(const string symbol, const ENUM_TIMEFRAMES tf, const int bars,
 }
 ```
 
-The threshold is a parameter, not a constant. The finished example EA exposes
-the same value as `InpLabelThresh` with a default of `0.0008`, because a
-different instrument at a different volatility needs a different line between
-"moved" and "did not move". Pick one value and use the identical value for the
-training labels and for the live ones.
+The threshold is a parameter, not a constant. The finished example EA exposes the same value as `InpLabelThresh` with a default of `0.0008`, because a different instrument at a different volatility needs a different line between "moved" and "did not move". Pick one value and use the identical value for the training labels and for the live ones.
 
 ForgeAI also ships helpers for the parts you should not hand-roll: `CZScoreNormalizer` and `CMinMaxNormalizer` for scaling, `COutOfSampleScaler` to fit on train and transform anything else, and `CDataPipelineUtils::AssertNoLookAheadTime()` to fail loudly if a timestamp array is not monotonic. Writing the windowing by hand here makes every step visible; in production, wrap the same logic in a function and unit-test it.
+
+---
 
 ## 4. Split by time, not at random
 
 This is the step that most tutorials get wrong. Shuffling samples into random train and test sets is a mistake for time series: neighbouring windows overlap, and each label looks several bars into the future, so a shuffled split leaks the answer into training and produces results that look excellent and mean nothing.
+
+![Chronological split with purge gaps](./img/fig02_purge_split.png)
+*Figure 4 — Two purge gaps of `TIMESTEPS + HORIZON` samples separate train, validation and test. Without them, the last training windows would share bars with the first validation windows.*
 
 We split chronologically and leave a gap between segments, at least `TIMESTEPS + HORIZON` samples, so that no training window shares bars or label horizon with a validation window:
 
@@ -208,15 +239,13 @@ if(n_test > 0) {
 > or a larger `TIMESTEPS`, you are. Print `X_val.Rows()` before you trust a
 > validation number.
 
-Those `X_val` / `Y_val` matrices are built here so you can inspect them, but the
-training call in section 6 does not take them: `Fit` performs its own
-chronological split from `valFraction`, and `SetTemporalSplit(true)` keeps that
-partition in time order. Two ways to hold out a validation block; do not spend
-them both without knowing which one is guarding your early stopping.
+Those `X_val` / `Y_val` matrices are built here so you can inspect them, but the training call in section 6 does not take them: `Fit` performs its own chronological split from `valFraction`, and `SetTemporalSplit(true)` keeps that partition in time order. Two ways to hold out a validation block; do not spend them both without knowing which one is guarding your early stopping.
 
-**Normalize after splitting.** Compute the mean and standard deviation of each feature on the training segment only using `CZScoreNormalizer`, then apply those same values to validation, test and live data. Computing them on the full dataset leaks information from the future.
+**Normalise after splitting.** Compute the mean and standard deviation of each feature on the training segment only using `CZScoreNormalizer`, then apply those same values to validation, test and live data. Computing them on the full dataset leaks information from the future.
 
 For more rigorous evaluation, ForgeAI includes `CPurgedKFold`, which applies the same purge-and-embargo logic across multiple folds.
+
+---
 
 ## 5. Define the model
 
@@ -238,11 +267,9 @@ model.SetTemporalSplit(true);
 
 The LSTM reads the 10-bar window and outputs its final state (`false` means last step only, not the full sequence). Two dense layers map that state to three logits, and softmax turns them into probabilities that sum to 1.
 
-Keep softmax in its own layer rather than fusing it into the dense output. A
-`CDenseLayer` with `AF_SOFTMAX` backpropagates the elementwise derivative
-`y*(1-y)`, which is only correct when it is fused with cross-entropy; the library
-reports that mismatch as a warning and `CSoftmaxLayer` is the safe route when you
-want to read probabilities out of the network.
+Keep softmax in its own layer rather than fusing it into the dense output. A `CDenseLayer` with `AF_SOFTMAX` backpropagates the elementwise derivative `y*(1-y)`, which is only correct when it is fused with cross-entropy; the library reports that mismatch as a warning and `CSoftmaxLayer` is the safe route when you want to read probabilities out of the network.
+
+---
 
 ## 6. Train, and check that it learns
 
@@ -259,19 +286,20 @@ Before trusting any result, run two sanity checks:
 
 The finished example in the repository does exactly this check, and the result is worth showing because it is unflattering. Below is one Strategy Tester run of `MultiClassLSTM_EA.mq5` on EURUSD H1 with its default inputs (`InpBars = 5000`, `InpEpochs = 40`), evaluated on the held-out segment:
 
-```
+```text
 ForgeAI | test loss 1.1959 | accuracy 44.47% | majority-class baseline 45.57% | edge -1.09 pp
 ForgeAI | labels: BUY=179 SELL=220 HOLD=334 (test segment)
 ForgeAI | WARNING: the model did not beat the majority-class baseline. Trading is DISABLED. Tune the threshold, the features or the horizon.
 ```
 
-Your figures will differ - another feed, another start date and another threshold
-give another confusion matrix. What transfers is the comparison, not the number.
+![Model accuracy against the majority-class baseline](./img/fig06_honest_result.png)
+*Figure 5 — The honest starting point. The template does not beat "always HOLD" on EURUSD H1 with default inputs, so it takes zero trades.*
 
-The template then takes **zero trades**. Not because it is broken, but because
-44.47% is worse than always answering HOLD, and a framework that hides that is
-lying to you. Swap in your own features, your own horizon and your own
-instrument; the guard will let you trade only when the model has earned it.
+Your figures will differ — another feed, another start date and another threshold give another confusion matrix. What transfers is the comparison, not the number.
+
+The template then takes **zero trades**. Not because it is broken, but because 44.47% is worse than always answering HOLD, and a framework that hides that is lying to you. Swap in your own features, your own horizon and your own instrument; the guard will let you trade only when the model has earned it.
+
+---
 
 ## 7. Evaluate on unseen data
 
@@ -293,6 +321,8 @@ PrintFormat("Test loss: %.4f  accuracy: %.2f%%", test_loss, test_acc * 100.0);
 > say the template does not work on EURUSD H1 with default settings. That is the
 > honest starting point.
 
+---
+
 ## 8. Freeze, predict and save
 
 Once training is done, freeze the model into an inference engine. It strips out everything only needed for training and gives you a lean prediction path for tick-by-tick use:
@@ -305,7 +335,7 @@ vector probs;
 engine.PredictFastVector(x_live, probs);   // probs[0]=BUY, probs[1]=SELL, probs[2]=HOLD
 ```
 
-Remember that `x_live` must be built exactly like the training rows: same features, same window length, and the same normalization parameters computed from the training segment. Save those parameters alongside the model file.
+Remember that `x_live` must be built exactly like the training rows: same features, same window length, and the same normalisation parameters computed from the training segment. Save those parameters alongside the model file.
 
 Persistence has two forms:
 
@@ -319,28 +349,24 @@ model.SaveWeights("model.bin", true);          // true = include optimizer state
 model.SaveWeightsSecure("model.sec", "your-secret", "model-label", true);
 ```
 
-Be precise about what the second one buys you. It stops casual copying and
-silent corruption, and it fails loudly if the file is modified or opened with the
-wrong secret or label. It does **not** stop someone who decompiles the executable
-— the key has to be in there for the EA to run — and no in-process scheme can fix
-that. The library says so itself, once, the first time secure storage is used. If
-your model is worth real money, keep it on a server you control.
+Be precise about what the second one buys you. It stops casual copying and silent corruption, and it fails loudly if the file is modified or opened with the wrong secret or label. It does **not** stop someone who decompiles the executable — the key has to be in there for the EA to run — and no in-process scheme can fix that. The library says so itself, once, the first time secure storage is used. If your model is worth real money, keep it on a server you control.
+
+---
 
 ## 9. Common pitfalls
 
-- **Look-ahead leakage:** shuffled splits, normalizing on all data, or labels that peek past the split boundary.
+- **Look-ahead leakage:** shuffled splits, normalising on all data, or labels that peek past the split boundary.
 - **Mismatched live features:** any difference between training and live feature code silently ruins predictions.
 - **Class imbalance:** check the label distribution; consider a larger threshold, class weights or resampling.
 - **Overfitting to one regime:** a model that works on one year of data may fail on the next. Use walk-forward or purged cross-validation.
 - **Treating accuracy as profitability:** classification accuracy ignores spreads, slippage and position sizing.
 - **Assuming a split happened:** a purge gap wider than your holdout bucket leaves it empty and silent. Assert the row count.
 
+---
+
 ## 10. How to judge any ML library in MQL5 — including this one
 
-The MQL5 community has no shortage of code that says "machine learning" in the
-title. Some of it is good, some of it is a perceptron with a confident name. You
-cannot tell them apart from the description, so use criteria that are checkable.
-Apply these to ForgeAI exactly as you would to anything else:
+The MQL5 community has no shortage of code that says "machine learning" in the title. Some of it is good, some of it is a perceptron with a confident name. You cannot tell them apart from the description, so use criteria that are checkable. Apply these to ForgeAI exactly as you would to anything else:
 
 | Criterion | The question to ask | How ForgeAI answers |
 | --- | --- | --- |
@@ -354,16 +380,14 @@ Apply these to ForgeAI exactly as you would to anything else:
 | **The security claim is exact** | Does it say "encrypted" and leave it there? | It states SHA-256 counter-mode + authentication tag, and that it does not resist a decompiled `.ex5`. |
 | **Scope is honest** | Does it claim to replace PyTorch? | No. Small to medium CPU models inside the terminal; ONNX remains the right answer for large models. |
 
-If a library cannot answer the first four of those, it does not matter how many
-layers it lists. And if a library answers all nine, it deserves your attention
-regardless of who wrote it — including if that library is this one.
+If a library cannot answer the first four of those, it does not matter how many layers it lists. And if a library answers all nine, it deserves your attention regardless of who wrote it — including if that library is this one.
 
 ### The evidence behind those criteria
 
-MetaTrader 5 build 6230 x64, 2026-12-05. Each row is one program's own verdict,
-appended by `AuditHarness.mqh` to `MQL5/Files/ForgeAI_Audit_Matrix.txt`; all
-thirteen were recompiled at 0 errors and 0 warnings on build 6380 immediately
-before publication.
+MetaTrader 5 build 6230 x64, 2026-12-05. Each row is one program's own verdict, appended by `AuditHarness.mqh` to `MQL5/Files/ForgeAI_Audit_Matrix.txt`; all thirteen were recompiled at 0 errors and 0 warnings on build 6380 immediately before publication.
+
+![Checks executed per audit suite](./img/fig05_audit_matrix.png)
+*Figure 6 — 617 assertions across twelve audit suites plus the benchmark harness: 617 passed, 0 failed, 1 documented warning.*
 
 | Suite | Checks | What it proves |
 | --- | ---: | --- |
@@ -382,57 +406,60 @@ before publication.
 | `Bench_Inference` | 15 | Frozen inference latency and throughput assertions |
 | **Total** | **617** | **617 passed, 0 failed, 1 warning** |
 
-The single warning is `Audit01`, and it is the only warning in the entire
-matrix - the same line in every one of its runs. The check trains a softmax
-output layer and compares its analytic gradient against a numerical one: the two
-disagree above `1e-4`, because `AF_SOFTMAX` inside `CDenseLayer` uses the
-elementwise derivative `y*(1-y)` instead of the full Jacobian, so the suite says
-so instead of quietly passing. That is a documented limitation of a
-configuration the library does not recommend (section 5 explains the supported
-route), not a defect in the supported path - and it is exactly the kind of
-finding a suite that hides warnings would have dropped.
+The single warning is `Audit01`, and it is the only warning in the entire matrix — the same line in every one of its runs. The check trains a softmax output layer and compares its analytic gradient against a numerical one: the two disagree above `1e-4`, because `AF_SOFTMAX` inside `CDenseLayer` uses the elementwise derivative `y*(1-y)` instead of the full Jacobian, so the suite says so instead of quietly passing. That is a documented limitation of a configuration the library does not recommend (section 5 explains the supported route), not a defect in the supported path — and it is exactly the kind of finding a suite that hides warnings would have dropped.
 
-The checks that count are the ones that could fail. `Audit04` compares the
-library's backpropagation against ordinary least squares solved by Newton's
-method - an independent algorithm that knows nothing about neural networks. If
-the gradients were wrong, that suite would say so. `Audit05` and `Audit09` compare
-recurrent gradients against finite differences to `relErr < 1e-8` and `1e-6`.
+The checks that count are the ones that could fail. `Audit04` compares the library's backpropagation against ordinary least squares solved by Newton's method — an independent algorithm that knows nothing about neural networks. If the gradients were wrong, that suite would say so. `Audit05` and `Audit09` compare recurrent gradients against finite differences to `relErr < 1e-8` and `1e-6`.
+
+### What the latency actually looks like
+
+![Frozen inference latency, three runs](./img/fig03_bench_latency.png)
+*Figure 7 — Frozen inference per call. Circles are the three independent runs; the bar is the published range, because a desktop Windows host is not a measurement instrument.*
+
+![Throughput, same three runs](./img/fig04_bench_throughput.png)
+*Figure 8 — The same runs as throughput. Three consecutive runs of the same binary spread by 20–32%, which is why the article quotes ranges.*
+
+Two consequences for your EA: recurrent layers cost roughly **8–10×** the dense layer because the projection is applied once per timestep, and bidirectional variants cost about **2×** their unidirectional counterpart. If a flattened window fits your problem, it is cheaper. At a few tens of microseconds per call, none of these architectures is the bottleneck in an `OnTick()` handler — feature extraction, history copies and trading logic usually are.
 
 ### Why not just use ONNX?
 
-MetaTrader 5 runs ONNX models natively, and for a frozen model trained elsewhere
-it is the right tool. ForgeAI exists because three things are impossible with a
-frozen ONNX graph inside the terminal:
+MetaTrader 5 runs ONNX models natively, and for a frozen model trained elsewhere it is the right tool. ForgeAI exists because three things are impossible with a frozen ONNX graph inside the terminal:
 
-1. **Training in place.** No Python pipeline, no export step, no version drift
-   between the model you validated and the model you shipped. The EA retrains on
-   a VPS where nothing but MetaTrader is installed.
-2. **Online learning.** `CAutoFeedback` and `CReplayBuffer` update the weights
-   from live outcomes. An ONNX graph is immutable by design; continual learning
-   needs the backward pass, and the backward pass is the part ONNX inference
-   does not give you.
-3. **Iterating inside the Strategy Tester.** You can change a layer and see the
-   effect on a walk-forward run without leaving the terminal.
+1. **Training in place.** No Python pipeline, no export step, no version drift between the model you validated and the model you shipped. The EA retrains on a VPS where nothing but MetaTrader is installed.
+2. **Online learning.** `CAutoFeedback` and `CReplayBuffer` update the weights from live outcomes. An ONNX graph is immutable by design; continual learning needs the backward pass, and the backward pass is the part ONNX inference does not give you.
+3. **Iterating inside the Strategy Tester.** You can change a layer and see the effect on a walk-forward run without leaving the terminal.
 
-If your model is already trained, static, and large, use ONNX. ForgeAI is for
-models you want to train, retrain and adapt where they run.
+If your model is already trained, static, and large, use ONNX. ForgeAI is for models you want to train, retrain and adapt where they run.
 
-**What ForgeAI deliberately does not claim.** It does not make a strategy
-profitable. It does not beat PyTorch on large models. It does not have a GPU
-path. Its authenticated persistence protects model files from casual copying, not
-from someone who decompiles the executable. Every one of those limits is in the
-README and in the code comments, because a framework that hides its boundaries
-is asking you to trust it instead of reading it.
+**What ForgeAI deliberately does not claim.** It does not make a strategy profitable. It does not beat PyTorch on large models. It does not have a GPU path. Its authenticated persistence protects model files from casual copying, not from someone who decompiles the executable. Every one of those limits is in the README and in the code comments, because a framework that hides its boundaries is asking you to trust it instead of reading it.
+
+---
 
 ## Conclusion
 
 We built a complete pipeline entirely inside MetaTrader 5: feature engineering, a leakage-aware split, an LSTM classifier, honest evaluation and a frozen inference path. The value here is not this particular model but the workflow, especially the validation discipline.
 
-The finished version of everything in this article is
-`Include/ForgeAI/examples/MultiClassLSTM_EA.mq5` in the repository. Read it, run
-it in the Strategy Tester, and then change it — the features, the horizon, the
-threshold. That is the whole point of a framework you can step through.
+The finished version of everything in this article is `Include/ForgeAI/examples/MultiClassLSTM_EA.mq5` in the repository. Read it, run it in the Strategy Tester, and then change it — the features, the horizon, the threshold. That is the whole point of a framework you can step through.
 
-ForgeAI is open source (AGPLv3 / Dual-Licensed) and under active development. If you find a bug, want a new layer, or have benchmarks from your hardware, contributions and issues are very welcome. Bug reports that come with a failing check are the most useful thing you can send.
+ForgeAI is open source (AGPLv3 / dual-licensed) and under active development. If you find a bug, want a new layer, or have benchmarks from your hardware, contributions and issues are very welcome. Bug reports that come with a failing check are the most useful thing you can send.
 
 **Repository:** https://github.com/ikhode/forgeai
+
+---
+
+## Reproducing this article
+
+1. Extract the release into `MQL5/Include/ForgeAI/` and `MQL5/Scripts/ForgeAI_Audit/`.
+2. Compile `Audit01_Core.mq5` and confirm every check passes on your build.
+3. Compile `examples/MultiClassLSTM_EA.mq5` (copy it to `MQL5/Experts/` first).
+4. Run it in the Strategy Tester on EURUSD H1 with the default inputs and read the `Experts` journal: the accuracy, the baseline and the edge are printed there.
+5. Compile `Bench_Inference.mq5` and run it three times. Compare your spread with the one published in `docs/benchmarks.md`, and post the server time and SLA if you want it added.
+
+## Attachments
+
+| File | Purpose |
+| --- | --- |
+| `include/ForgeAI` | The library: layers, losses, optimizers, data pipeline, inference engine |
+| `scripts/ForgeAI_Audit` | Twelve audit suites plus the benchmark harness |
+| `experts/MultiClassLSTM_EA.mq5` | The finished EA from this article, with SL/TP guards |
+
+*All files are also in the public repository under https://github.com/ikhode/forgeai.*
