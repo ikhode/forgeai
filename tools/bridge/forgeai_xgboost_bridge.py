@@ -50,10 +50,15 @@ Notas de compatibilidad
 * Un NaN en la entrada se enruta a la rama derecha (ultimo bin). Si el modelo original
   usa `default_left`, el enrutado del missing puede diferir: normaliza las features
   antes de predecir.
-* `base_score` en XGBoost >= 1.6 se guarda como probabilidad; el puente aplica
-  `logit()` para `binary:*`. Desde XGBoost 3.1 se guarda como vector (`"[5E-1]"`) y en
-  `multi:*` trae un margen por clase: como la cabecera solo tiene un `base_score`, el
-  puente suma el margen de cada clase a las hojas de su primer arbol. Usa `--base-score`
+* `base_score` en XGBoost se guarda en el espacio de la prediccion; el puente lo pasa
+  a margen con el mismo enlace que XGBoost: `logit()` para `binary:logistic` y
+  `reg:logistic`, `log()` para `count:poisson`, `reg:gamma`, `reg:tweedie` y
+  `survival:*`, identidad para el resto (incluidos `binary:logitraw` y `binary:hinge`).
+  Con enlace `log` la cabecera queda como regresion: `PredictRaw()` devuelve el margen
+  y la prediccion de XGBoost es `MathExp()` de ese valor.
+* Desde XGBoost 3.1 `base_score` se guarda como vector (`"[5E-1]"`) y en `multi:*`
+  trae un margen por clase: como la cabecera solo tiene un `base_score`, el puente
+  suma el margen de cada clase a las hojas de su primer arbol. Usa `--base-score`
   para forzar un margen concreto.
 * Solo se admiten splits numericos. Los splits categoricos de LightGBM se rechazan.
 """
@@ -302,23 +307,32 @@ def load_lightgbm(path: str):
 # ----------------------------------------------------------------------
 # Objetivo y margen inicial
 # ----------------------------------------------------------------------
+# Enlace con el que XGBoost pasa base_score a margen (ProbToMargin de cada objetivo).
+XGB_LOGIT_LINK = ("binary:logistic", "reg:logistic")
+XGB_LOG_LINK = ("count:poisson", "reg:gamma", "reg:tweedie", "survival:cox", "survival:aft")
+
+
 def classify_objective(obj_name: str, n_class: int):
     name = obj_name.lower()
     if n_class > 1 or name.startswith("multi:"):
         return OBJ_MULTICLASS, max(2, n_class)
-    if name.startswith("binary:"):
+    if name.startswith("binary:") or name == "reg:logistic":
         return OBJ_BINARY, 1
     if name.startswith("rank:") or name.startswith("lambdarank"):
         print("AVISO: objetivo de ranking importado como regresion L2 (solo se transpone el score).")
+    if name in XGB_LOG_LINK:
+        print("AVISO: %s usa enlace log: PredictRaw() devuelve el margen; la prediccion de "
+              "XGBoost es MathExp() de ese valor." % obj_name)
     return OBJ_REGRESSION, 1
 
 
-def to_margin(objective: int, base: float) -> float:
-    if objective == OBJ_BINARY:
+def to_margin(obj_name: str, base: float) -> float:
+    name = obj_name.lower()
+    if name in XGB_LOGIT_LINK:
         b = min(max(base, 1e-9), 1.0 - 1e-9)
         return log(b / (1.0 - b))
-    if objective == OBJ_MULTICLASS:
-        return 0.0
+    if name in XGB_LOG_LINK:
+        return log(max(base, 1e-300))
     return base
 
 
@@ -402,7 +416,7 @@ def main(argv=None) -> int:
         fold_class_margins(trees, base, n_classes)
         base_margin = 0.0
     else:
-        base_margin = to_margin(objective, base[0])
+        base_margin = to_margin(obj_name, base[0])
     depth = max_depth_of(trees)
 
     write_model(args.out, trees, n_features, objective, n_classes, base_margin,
