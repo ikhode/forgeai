@@ -122,8 +122,8 @@ Two kinds of programs, one canonical tree:
   the CI contract.
 - `MQL5/Include/ForgeAI/tests/*.mq5` â€” self-contained suites for modules that
   are easier to test in isolation (`TestKernel`, `TestFeedback`, `TestReplayBuffer`,
-  `TestKNNQLearning`, `TestActivations`, `TestTensor`). `Bench_Inference` is a
-  compatibility alias that forwards to `Scripts/ForgeAI_Audit/Bench_Inference.mq5`.
+  `TestKNNQLearning`, `TestActivations`, `TestTensor`). `Bench_Inference` lives only in
+  `Scripts/ForgeAI_Audit/` (the former `tests/` alias was removed).
   `TestReplayBuffer.mq5` pins the replay-buffer order and anchor contract, and
   `ArticleSnippetCheck.mq5` compiles and runs every snippet of the published article.
 
