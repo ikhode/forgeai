@@ -21,7 +21,7 @@ if _repo_mcp_dir.exists() and str(_repo_mcp_dir) not in sys.path:
 
 from arcade_mcp_server import MCPApp
 
-# Import core handler functions from forgeai_mcp_server
+# Handlers live in tools/mcp/forgeai_mcp_server.py (single source; no copy here).
 from forgeai_mcp_server import (
     handle_validate_fss,
     handle_generate_ea,

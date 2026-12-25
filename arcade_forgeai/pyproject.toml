@@ -1,6 +1,6 @@
 [project]
 name = "arcade-forgeai"
-version = "0.9.0"
+version = "0.9.0rc1"
 description = "Official ForgeAI Deep Learning & Reinforcement Learning MCP Server for MetaTrader 5 (MT5)"
 requires-python = ">=3.10"
 dependencies = [
