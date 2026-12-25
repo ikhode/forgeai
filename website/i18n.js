@@ -12,7 +12,7 @@ export const translations = {
     nav_faq: "FAQ",
 
     // Hero Section
-    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Verified Audit: 617 automated checks, 12 test suites + benchmark - 100% passed ↗</a>",
+    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Audit suites: 13 + benchmark · run records in AUDIT_REPORT.md ↗</a>",
     hero_title_1: "Forge Intelligent Strategies",
     hero_title_2: "With Microsecond Latency.",
     hero_subtitle: "Dual-licensed (AGPL-3.0-only & Commercial) framework built for quantitative traders and algorithmic developers on MetaTrader 5 who want native neural networks directly inside the terminal — no Python or DLLs in the runtime path, no latency.",
@@ -244,7 +244,7 @@ export const translations = {
     nav_faq: "Preguntas Frecuentes",
 
     // Hero Section
-    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Auditoría Verificada: 617 pruebas automáticas, 12 suites + benchmark - 100% pasadas ↗</a>",
+    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Suites de auditoría: 13 + benchmark · registros de ejecución en AUDIT_REPORT.md ↗</a>",
     hero_title_1: "Forja Estrategias Inteligentes",
     hero_title_2: "Con Latencia de Microsegundos.",
     hero_subtitle: "Framework con Licencia Dual (GNU AGPLv3 y Licencia Comercial) diseñado para traders cuantitativos y desarrolladores algorítmicos en MetaTrader 5 que desean redes neuronales nativas dentro del terminal — sin Python ni DLLs en el runtime, sin latencia.",
@@ -476,7 +476,7 @@ export const translations = {
     nav_faq: "Perguntas Frequentes",
 
     // Hero Section
-    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Auditoria Verificada: 617 testes automáticos, 12 suítes + benchmark - 100% Aprovado ↗</a>",
+    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Suítes de auditoria: 13 + benchmark · registros de execução em AUDIT_REPORT.md ↗</a>",
     hero_title_1: "Forje Estratégias Inteligentes",
     hero_title_2: "Com Latência de Microssegundos.",
     hero_subtitle: "Framework 100% Código Aberto (Licença AGPL-3.0-only / Comercial) criado para traders quantitativos e desenvolvedores algorítmicos no MetaTrader 5 que desejam redes neurais nativas dentro do terminal — sem Python nem DLLs em runtime, sem latência.",
@@ -708,7 +708,7 @@ export const translations = {
     nav_faq: "Частые Вопросы",
 
     // Hero Section
-    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Проверенный аудит: 617 автотестов, 12 сюит + бенчмарк - 100% пройдено ↗</a>",
+    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Наборы аудита: 13 + бенчмарк · журналы запусков в AUDIT_REPORT.md ↗</a>",
     hero_title_1: "Интеллектуальные Стратегии",
     hero_title_2: "С Нулевой Задержкой.",
     hero_subtitle: "100% Open Source (AGPL-3.0-only) фреймворк для квант-трейдеров и алгоритмических разработчиков в MetaTrader 5, которым нужны нативные нейросети прямо внутри терминала — без Python в рантайме, без DLL, без задержек.",
@@ -940,7 +940,7 @@ export const translations = {
     nav_faq: "常见问题",
 
     // Hero Section
-    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>审计验证: 617 项自动化测试，12 个套件 + 基准测试 - 100% 通过 ↗</a>",
+    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>审计套件: 13 个 + 基准测试 · 运行记录见 AUDIT_REPORT.md ↗</a>",
     hero_title_1: "构建智能量化交易策略",
     hero_title_2: "实现零延迟执行。",
     hero_subtitle: "100% 开源 (AGPL-3.0-only 协议) 框架，专为 MetaTrader 5 上的量化交易员与算法开发者打造 — 运行时无需 Python 桥接、无需 DLL、零延迟。",
@@ -1172,7 +1172,7 @@ export const translations = {
     nav_faq: "FAQ",
 
     // Hero Section
-    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Verifiziertes Audit: 617 automatisierte Tests, 12 Test-Suites + Benchmark - 100% Bestanden ↗</a>",
+    hero_badge: "<a href='https://github.com/ikhode/forgeai/blob/main/AUDIT_REPORT.md' target='_blank' rel='noopener' style='color:inherit; text-decoration:underline;'>Audit-Suites: 13 + Benchmark · Laufprotokolle in AUDIT_REPORT.md ↗</a>",
     hero_title_1: "Schmiede Intelligente Strategien",
     hero_title_2: "Mit Mikrosekunden-Latenz.",
     hero_subtitle: "100% Open-Source (AGPL-3.0-only-Lizenz) Framework entwickelt für Quant-Trader und Entwickler auf MetaTrader 5, die native neuronale Netze direkt im Terminal nutzen möchten — ohne Python zur Laufzeit, ohne DLLs, ohne Latenz.",
