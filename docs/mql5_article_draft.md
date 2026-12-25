@@ -44,7 +44,7 @@ In this article we build a complete pipeline with [ForgeAI](https://github.com/i
 
 ## Is any of this actually verified?
 
-Short answer: yes, and the evidence is in section 10. ForgeAI ships an executable verification matrix instead of a feature list — 617 checks across twelve audit suites plus a benchmark harness, all of which you can re-run yourself. The suite appends one line per run to a single artifact, `MQL5/Files/ForgeAI_Audit_Matrix.txt`, so the claim can be checked instead of taken on trust.
+Short answer: yes, and the evidence is in section 10. ForgeAI ships an executable verification matrix instead of a feature list — 13 audit suites plus a benchmark harness. The 2026-12-05 run recorded 617 checks across its twelve suites plus the benchmark, and all of them can be re-run yourself. The suite appends one line per run to a single artifact, `MQL5/Files/ForgeAI_Audit_Matrix.txt`, so the claim can be checked instead of taken on trust.
 
 The part that matters: those checks have caught real bugs. The GRU reset gate was computed and never applied, so its forward pass was wrong and the published benchmark was measuring broken code. `CChampionChallenger` in win-rate mode could never promote a model. `CReplayBuffer` silently dropped its anchor set on save. A test suite that has never caught anything is either trivial or not testing the hard parts.
 

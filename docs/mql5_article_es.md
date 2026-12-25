@@ -44,7 +44,7 @@ En este artículo construimos un pipeline completo con [ForgeAI](https://github.
 
 ## ¿Está algo de esto realmente verificado?
 
-Respuesta corta: sí, y la evidencia se encuentra en la sección 10. ForgeAI incluye una matriz de verificación ejecutable en lugar de una lista de características — 617 comprobaciones en doce suites de auditoría más un harness de benchmarks, todo lo cual puedes volver a ejecutar tú mismo. La suite añade una línea por ejecución a un único artefacto, `MQL5/Files/ForgeAI_Audit_Matrix.txt`, por lo que la afirmación se puede verificar en lugar de tomarse por fe.
+Respuesta corta: sí, y la evidencia se encuentra en la sección 10. ForgeAI incluye una matriz de verificación ejecutable en lugar de una lista de características — 13 suites de auditoría más un harness de benchmarks. La ejecución del 2026-12-05 registró 617 comprobaciones en sus doce suites más el benchmark, y todas pueden volver a ejecutarse por ti mismo. La suite añade una línea por ejecución a un único artefacto, `MQL5/Files/ForgeAI_Audit_Matrix.txt`, por lo que la afirmación se puede verificar en lugar de tomarse por fe.
 
 La parte que importa: esas comprobaciones han detectado errores reales. La puerta de reseteo de la GRU se calculaba y nunca se aplicaba, por lo que su paso hacia adelante era incorrecto y el benchmark publicado estaba midiendo código defectuoso. `CChampionChallenger` en modo win-rate nunca podía promover un modelo. `CReplayBuffer` descartaba silenciosamente su conjunto de anclaje al guardar. Una suite de pruebas que nunca ha detectado nada es trivial o no está evaluando las partes difíciles.
 
