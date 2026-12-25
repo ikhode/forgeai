@@ -154,4 +154,4 @@ ForgeAI incluye herramientas avanzadas para evitar el sobreajuste (overfitting) 
 ## 📚 Más Recursos y Ejemplos
 - **Ejemplo Multiclase Completo**: `examples/MultiClassLSTM_EA.mq5` (copia el archivo a `MQL5/Experts/` para compilarlo como EA)
 - **Generador Visual Web**: Abre `website/index.html` para diseñar arquitecturas de red y exportar código MQL5 / JSON.
-- **Suite de Auditoría**: Ejecuta `Scripts/ForgeAI_Audit/Audit01_Core.mq5` a `Audit13_Vision2D.mq5` (mÃ¡s `Bench_Inference.mq5`) para validar la precisión matemática.
+- **Suite de Auditoría**: Ejecuta `Scripts/ForgeAI_Audit/Audit01_Core.mq5` a `Audit13_Vision2D.mq5` (más `Bench_Inference.mq5`) para validar la precisión matemática.

@@ -1,4 +1,4 @@
-# ForgeAI â€” Architecture and Scope
+# ForgeAI — Architecture and Scope
 
 This document is the contract. If a change does not fit here, either the change
 or this document is wrong.
@@ -47,8 +47,8 @@ Rules:
 | 8. Inference | `inference/` | `CInferenceEngine` (frozen forward, allocation-light: shapes validated once in `Freeze()`, layers may still resize their own scratch buffers) | models |
 | 9. Online feedback | `feedback/` | `ReplayBuffer`, `AutoFeedback`, `ChampionChallenger` | models, metrics |
 | 10. RL | `rl/` | `KNNQLearning` (non-parametric continuous Q-learning) | core |
-| 11. Persistence | `utils/` | `DatabaseManager` (SQLite trade memory + agent state) | â€” |
-| 12. Legacy | `core/` | `Tensor` (`CTensor`), `MatrixOps` (`MatVecMul`, `OuterAdd`) | â€” |
+| 11. Persistence | `utils/` | `DatabaseManager` (SQLite trade memory + agent state) | — |
+| 12. Legacy | `core/` | `Tensor` (`CTensor`), `MatrixOps` (`MatVecMul`, `OuterAdd`) | — |
 
 ## 4. Legacy code
 
@@ -116,11 +116,11 @@ without editing the library:
 
 Two kinds of programs, one canonical tree:
 
-- `MQL5/Scripts/ForgeAI_Audit/AuditNN_*.mq5` â€” suites driven by
+- `MQL5/Scripts/ForgeAI_Audit/AuditNN_*.mq5` — suites driven by
   `AuditHarness.mqh`, which writes `MQL5/Files/ForgeAI_Audit_Log.txt` and a
   summary line (`AUDIT SUMMARY [...] passed=N failed=M`). This summary line is
   the CI contract.
-- `MQL5/Include/ForgeAI/tests/*.mq5` â€” self-contained suites for modules that
+- `MQL5/Include/ForgeAI/tests/*.mq5` — self-contained suites for modules that
   are easier to test in isolation (`TestKernel`, `TestFeedback`, `TestReplayBuffer`,
   `TestKNNQLearning`, `TestActivations`, `TestTensor`). `Bench_Inference` lives only in
   `Scripts/ForgeAI_Audit/` (the former `tests/` alias was removed).

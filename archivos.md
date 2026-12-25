@@ -13,7 +13,7 @@ Documentación exhaustiva de la estructura de archivos, módulos y clases reales
 | `CHANGELOG.md` | Historial de versiones y cambios | Registro de actualizaciones de 0.1.0 a 0.9.0-rc1 |
 | `AUDIT_REPORT.md` | Informe detallado de verificación | Resultados de las suites (644 comprobaciones: 629 en las trece suites + 15 en `Bench_Inference`; apéndice histórico v0.6.1) |
 | `CONTRIBUTING.md` | Guía de contribución | Normas para desarrolladores |
-| `LICENSE` | Licencia del proyecto | GNU AGPL-3.0-only (ver tambiÃ©n `LICENSE-COMMERCIAL.md`) |
+| `LICENSE` | Licencia del proyecto | GNU AGPL-3.0-only (ver también `LICENSE-COMMERCIAL.md`) |
 | `archivos.md` | Catálogo de archivos y API real | Este documento descriptivo |
 
 ---
