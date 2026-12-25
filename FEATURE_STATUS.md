@@ -1,7 +1,7 @@
 # ForgeAI — Feature Status Matrix
 
 **Source of Truth for ForgeAI Capabilities**
-*Last updated: 2026-12-11 — Version 0.9.0-rc1 (audit matrix 644 checks: 13 suites + Bench_Inference, version gate green)*
+*Last updated: 2026-12-11 — Version 0.9.0-rc1 (author's recorded matrix: 644 checks, 13 suites + Bench_Inference, version gate green; the artifact is not in this repository and these figures are not reproduced here)*
 
 ---
 

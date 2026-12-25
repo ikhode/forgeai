@@ -54,7 +54,7 @@ MetaTrader 5 can run ONNX models natively, and for many projects the best workfl
 | **Retrain or fine-tune inside the terminal** (online learning, walk-forward on the VPS) | Needs an external pipeline         | **Built in**                     |
 | **Zero external dependencies** (no Python, no DLL, no runtime on the VPS) | Model is self-contained, but training stack is not | **Single `.mqh` include**        |
 | **Fully auditable source** you can read, step through and modify | Opaque runtime                     | **Plain MQL5**                   |
-| **Encrypted / authenticated model files**                | Manual                             | **Built in (persistence v3)**    |
+| **Authenticated model files** (SHA-256 keystream + tag, **not AES**; see [SECURITY.md](SECURITY.md)) | Manual | **Built in (persistence v3)** |
 | Leakage-aware validation for time series                 | You build it                       | **Purged K-Fold + embargo included** |
 
 **In short:** ForgeAI is for traders and developers who want a small, transparent, dependency-free learning stack that lives entirely inside MetaTrader, including the training loop.
@@ -187,9 +187,9 @@ Trust in a numerical library comes from checks, not claims. ForgeAI ships thirte
 | `Bench_Inference`           | frozen inference latency / throughput assertions                        |
 
 <!-- CI: .github/workflows/forgeai-ci.yml runs the MetaEditor compile gate on a Windows runner when the repository variable METAEDITOR_PATH is set. Local usage: tools/ci/run_audits.ps1 (see docs/ci.md). -->
-Aggregated matrix (MT5 build 6410 x64, artifact updated 2026-12-14): **644 checks — 629 in the thirteen audit suites plus 15 in `Bench_Inference` — 0 recorded failures, 1 documented warning (overflow-safe softmax).** Every program compiled at 0 errors / 0 warnings immediately before the run, and each suite appends its verdict to the append-only artifact `MQL5/Files/ForgeAI_Audit_Matrix.txt`, so you can regenerate and diff the whole matrix yourself.
+Last recorded matrix (the author's run, MT5 build 6410 x64, artifact dated 2026-12-14): **644 checks — 629 in the thirteen audit suites plus 15 in `Bench_Inference` — 0 recorded failures, 1 documented warning (overflow-safe softmax).** **This repository does not reproduce that figure:** the artifact `MQL5/Files/ForgeAI_Audit_Matrix.txt` is not versioned, and compiling and running the suites requires MetaTrader 5 on Windows. Run `tools/ci/run_audits.ps1` and the suites in your own terminal to produce a current matrix.
 
-Per-suite: `Audit01` 70, `Audit02` 45, `Audit03` 90, `Audit04` 21, `Audit05` 9, `Audit06` 8, `Audit07` 14, `Audit08` 14, `Audit09` 23, `Audit10` 141, `Audit11` 91, `Audit12` 76, `Audit13` 27, `Bench_Inference` 15. `tests/TestKNNQLearning` adds 13 more (verified separately, 13/13) but is not an `AuditHarness` suite, so it is not counted in the 644.
+Per-suite (same recorded run): `Audit01` 70, `Audit02` 45, `Audit03` 90, `Audit04` 21, `Audit05` 9, `Audit06` 8, `Audit07` 14, `Audit08` 14, `Audit09` 23, `Audit10` 141, `Audit11` 91, `Audit12` 76, `Audit13` 27, `Bench_Inference` 15. `tests/TestKNNQLearning` adds 13 more (verified separately, 13/13) but is not an `AuditHarness` suite, so it is not counted in the 644.
 
 > **On the 0.8.0 release:** that matrix was measured on the 0.7.0 numerics, and 0.8.0 does not change them — same layers, optimizers, losses, metrics and artifact schema, so existing weights and replay buffers still load. 0.8.0 adds the kernel layer (identity, diagnostics, plugins), rewrites the champion/challenger promotion rules and hardens the runtime optimizer; `tests/TestKernel.mq5` covers the new contracts. Every program in the tree was recompiled at 0 errors / 0 warnings after the change.
 
