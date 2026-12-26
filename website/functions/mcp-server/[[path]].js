@@ -28,97 +28,7 @@ const SERVER_INFO = {
   repository: "https://github.com/ikhode/forgeai"
 };
 
-const FSS_SCHEMA = {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "ForgeAI Strategy Specification (FSS)",
-  "version": "1.0.0",
-  "type": "object",
-  "required": ["version", "name", "symbol", "timeframe", "features", "model", "risk"],
-  "properties": {
-    "version": { "type": "string", "enum": ["1.0.0", "0.9.0-rc1", "0.8.0", "0.6.0"] },
-    "name": { "type": "string", "description": "Strategy identifier name" },
-    "symbol": { "type": "string", "description": "Trading asset symbol, e.g. GOLD, EURUSD, JP225Cash" },
-    "timeframe": { "type": "string", "description": "Execution timeframe, e.g. PERIOD_M1, PERIOD_M5, TickBars" },
-    "features": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["name", "type"],
-        "properties": {
-          "name": { "type": "string" },
-          "type": {
-            "type": "string",
-            "enum": [
-              "RSI", "EMA", "ATR", "PRICE_CHANGE", "MOMENTUM", "BODY_SIZE",
-              "WICK_UPPER", "WICK_LOWER", "MACD", "STOCHASTIC",
-              "BOLLINGER", "VOLUME_DELTA", "CUSTOM"
-            ]
-          },
-          "period": { "type": "integer", "default": 14 },
-          "bars": { "type": "integer", "description": "Lookback bars for PRICE_CHANGE/MOMENTUM/VOLUME_DELTA" },
-          "fast": { "type": "integer", "default": 12, "description": "MACD fast EMA" },
-          "slow": { "type": "integer", "default": 26, "description": "MACD slow EMA" },
-          "signal": { "type": "integer", "default": 9, "description": "MACD signal SMA" },
-          "k": { "type": "integer", "default": 14, "description": "Stochastic %K period" },
-          "d": { "type": "integer", "default": 3, "description": "Stochastic %D period" },
-          "slowing": { "type": "integer", "default": 3, "description": "Stochastic slowing" },
-          "deviation": { "type": "number", "default": 2.0, "description": "Bollinger standard deviations" }
-        }
-      }
-    },
-    "model": {
-      "type": "object",
-      "required": ["layers"],
-      "properties": {
-        "engine": { "type": "string", "enum": ["CSequential", "CModel"], "default": "CSequential" },
-        "optimizer": { "type": "string", "enum": ["CAdam", "CAdamW", "CRMSProp", "CSGD"], "default": "CAdam" },
-        "learning_rate": { "type": "number", "default": 0.001 },
-        "loss": { "type": "string", "enum": ["CMSE", "CMAE", "CBinaryCrossEntropy", "CCategoricalCrossEntropy"], "default": "CCategoricalCrossEntropy" },
-        "metric": { "type": "string", "enum": ["CAccuracy", "CCategoricalAccuracy", "CRSquared", "CSharpeRatio"], "default": "CCategoricalAccuracy" },
-        "layers": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["type"],
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "CDenseLayer", "CLSTMLayer", "CGRULayer", "CBidirectionalLSTM",
-                  "CBidirectionalGRU", "CConv1DLayer", "CMaxPool1DLayer",
-                  "CLayerNorm", "CAttentionLayer", "CDropoutLayer", "CSoftmaxLayer"
-                ]
-              },
-              "units": { "type": "integer" },
-              "features": { "type": "integer" },
-              "timesteps": { "type": "integer" },
-              "filters": { "type": "integer" },
-              "kernel_size": { "type": "integer" },
-              "stride": { "type": "integer", "default": 1 },
-              "rate": { "type": "number", "default": 0.2 },
-              "activation": { "type": "string", "default": "AF_RELU" },
-              "initializer": { "type": "string", "default": "INIT_GLOROT_UNIFORM" }
-            }
-          }
-        }
-      }
-    },
-    "risk": {
-      "type": "object",
-      "properties": {
-        "lot_size": { "type": "number", "minimum": 0.01, "default": 0.01 },
-        "stop_loss_pips": { "type": "number", "default": 200 },
-        "take_profit_pips": { "type": "number", "default": 400 },
-        "confidence_threshold": { "type": "number", "minimum": 0.5, "maximum": 1.0, "default": 0.65 },
-        "min_edge": { "type": "number", "default": 0.05, "description": "Minimum probability edge between BUY and SELL" },
-        "max_spread_points": { "type": "number", "default": 0, "description": "Skip entries above this spread (0 = ignore)" },
-        "profit_target_money": { "type": "number", "default": 0, "description": "Close at this floating profit (0 = off)" },
-        "loss_limit_money": { "type": "number", "default": 0, "description": "Close at this floating loss (0 = off)" },
-        "magic": { "type": "integer", "default": 20261101 }
-      }
-    }
-  }
-};
+import FSS_SCHEMA from "../../../schemas/fss_schema.json" with { type: "json" };
 
 const TOOLS = [
   {
@@ -151,7 +61,7 @@ const TOOLS = [
   },
   {
     name: "forgeai_get_system_info",
-    description: "Returns complete ForgeAI Framework v0.9.0-rc1 specs, zero-latency CInferenceEngine stats, supported layers, optimizers, losses, metrics, and continual learning features.",
+    description: "Returns complete ForgeAI Framework v0.9.0-rc1 specs, CInferenceEngine benchmarks, supported layers, optimizers, losses, metrics, and continual learning features.",
     inputSchema: {
       type: "object",
       properties: {}
@@ -348,11 +258,11 @@ const RESOURCE_CONTENTS = {
   },
   "forgeai://docs/architecture": {
     mimeType: "text/markdown",
-    text: `# ForgeAI Framework Architecture\n\n## Core Engine & Hotpath\n- **CInferenceEngine**: Zero-allocation hotpath inference engine with measured latency of **1.20 - 1.58 µs** per prediction.\n- **Execution Model**: Designed for OnTick() execution in MQL5 without garbage collection or memory fragmentation.\n\n## Neural Layer Stack (11 Layers)\n1. **CDenseLayer**: Fully connected dense layer with configurable activation and weight initializers.\n2. **CLSTMLayer**: Long Short-Term Memory recurrent layer with BPTT.\n3. **CGRULayer**: Gated Recurrent Unit layer.\n4. **CBidirectionalLSTM**: Dual-direction LSTM.\n5. **CBidirectionalGRU**: Dual-direction GRU.\n6. **CConv1DLayer**: 1D temporal convolution.\n7. **CMaxPool1DLayer**: 1D temporal max pooling.\n8. **CLayerNorm**: Layer normalization (1e-5 epsilon).\n9. **CAttentionLayer**: 1D multi-head temporal self-attention.\n10. **CDropoutLayer**: Inverted dropout layer.\n11. **CSoftmaxLayer**: Softmax probability output layer.\n\n## Models & Engines\n- **CSequential**: Linear stack of layers.\n- **CModel**: Functional Directed Acyclic Graph (DAG) for multi-input / multi-output models.\n\n## Optimizers & Loss Functions\n- **Optimizers**: CAdam, CAdamW, CRMSProp, CSGD.\n- **Losses**: CMSE, CMAE, CBinaryCrossEntropy, CCategoricalCrossEntropy (with class weights).\n- **Metrics**: CAccuracy, CCategoricalAccuracy, CRSquared, CSharpeRatio, CSortinoRatio, CMaxDrawdown, CProfitFactor, CExpectancy, CRecoveryFactor.`
+    text: `# ForgeAI Framework Architecture\n\n## Core Engine & Hotpath\n- **CInferenceEngine**: Frozen inference with measured dense MLP latency of **1.20 - 1.58 µs** per prediction.\n- **Execution Model**: Designed for OnTick() execution in MQL5 without garbage collection or memory fragmentation.\n\n## Neural Layer Stack (11 Layers)\n1. **CDenseLayer**: Fully connected dense layer with configurable activation and weight initializers.\n2. **CLSTMLayer**: Long Short-Term Memory recurrent layer with BPTT.\n3. **CGRULayer**: Gated Recurrent Unit layer.\n4. **CBidirectionalLSTM**: Dual-direction LSTM.\n5. **CBidirectionalGRU**: Dual-direction GRU.\n6. **CConv1DLayer**: 1D temporal convolution.\n7. **CMaxPool1DLayer**: 1D temporal max pooling.\n8. **CLayerNorm**: Layer normalization (1e-5 epsilon).\n9. **CAttentionLayer**: 1D multi-head temporal self-attention.\n10. **CDropoutLayer**: Inverted dropout layer.\n11. **CSoftmaxLayer**: Softmax probability output layer.\n\n## Models & Engines\n- **CSequential**: Linear stack of layers.\n- **CModel**: Functional Directed Acyclic Graph (DAG) for multi-input / multi-output models.\n\n## Optimizers & Loss Functions\n- **Optimizers**: CAdam, CAdamW, CRMSProp, CSGD.\n- **Losses**: CMSE, CMAE, CBinaryCrossEntropy, CCategoricalCrossEntropy (with class weights).\n- **Metrics**: CAccuracy, CCategoricalAccuracy, CRSquared, CSharpeRatio, CSortinoRatio, CMaxDrawdown, CProfitFactor, CExpectancy, CRecoveryFactor.`
   },
   "forgeai://docs/benchmarks": {
     mimeType: "text/markdown",
-    text: `# ForgeAI Latency Benchmarks\n\nOfficial performance metrics measured across MT5 x64 CPU architectures:\n\n| Neural Stack | Latency (µs) | Predictions / sec |\n|---|---|---|\n| **Dense MLP (32->16->3)** | **1.20 - 1.58 µs** | **632,000 - 833,000** |\n| **Conv1D + Dense** | **3.19 - 4.08 µs** | **245,000 - 313,000** |\n| **Temporal Self-Attention** | **2.26 - 2.76 µs** | **362,000 - 443,000** |\n| **Bidirectional LSTM** | **21.78 - 25.30 µs** | **39,500 - 45,900** |\n\nAll benchmarks executed in CInferenceEngine frozen state.`
+    text: `# ForgeAI Latency Benchmarks\n\nForgeAI 0.7.0 · MT5 x64 build 6230 · 16 CPU cores · 16 GB RAM · 3 runs of 10,000 calls:\n\n| Neural Stack | Latency (µs) | Predictions / sec |\n|---|---|---|\n| **Dense MLP (20->64->32->3)** | **1.20 - 1.58 µs** | **632,000 - 833,000** |\n| **Conv1D + Dense** | **3.19 - 4.08 µs** | **245,000 - 313,000** |\n| **Temporal Self-Attention** | **2.26 - 2.76 µs** | **362,000 - 443,000** |\n| **Bidirectional LSTM** | **21.78 - 25.30 µs** | **39,500 - 45,900** |\n\nAll benchmarks executed in CInferenceEngine frozen state.`
   },
   "forgeai://docs/cheat_sheet": {
     mimeType: "text/markdown",
@@ -1073,7 +983,7 @@ function handleSystemInfo() {
   return {
     version: "0.9.0-rc1",
     framework: "ForgeAI Deep Learning & Reinforcement Learning Framework (Pure MQL5 v0.9.0-rc1)",
-    kernel_plugins: ["Zero-Allocation CInferenceEngine (1.20-1.58 us)", "CSecureIO v3 Authenticated Binary Persistence"],
+    kernel_plugins: ["Dense MLP · CInferenceEngine (1.20-1.58 us)", "CSecureIO v3 Authenticated Binary Persistence"],
     model_engines: ["CSequential (linear stack)", "CModel (functional DAG)"],
     inference_latency: {
       dense_mlp: "1.20-1.58 us (632k-833k preds/s)",
@@ -1515,10 +1425,11 @@ function renderDashboardHtml() {
 </head>
 <body>
   <div class="container">
+    <a href="/" style="color: var(--primary); text-decoration: none">← ForgeAI</a>
     <header class="header">
       <span class="badge">Model Context Protocol v2024-11-05</span>
       <h1>ForgeAI MCP Remote Server</h1>
-      <p class="subtitle">Official Cloudflare Serverless MCP Engine for MetaTrader 5 Deep Learning & Reinforcement Learning</p>
+      <p class="subtitle">Connect development tools to the ForgeAI framework for MetaTrader 5.</p>
     </header>
 
     <main>
@@ -1532,9 +1443,9 @@ function renderDashboardHtml() {
         </article>
 
         <article class="card">
-          <h2>⚡ Key Capabilities</h2>
+          <h2>Key capabilities</h2>
           <ul style="padding-left: 1.2rem; color: var(--muted); font-size: 0.88rem;">
-            <li>Zero-latency MQL5 CInferenceEngine execution</li>
+            <li>Native MQL5 inference with CInferenceEngine</li>
             <li>FSS Strategy schema validation & EA generation</li>
             <li>Time-series Purged CV & pipeline analysis</li>
             <li>Online feedback anti-collapse configuration</li>

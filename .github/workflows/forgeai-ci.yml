@@ -38,6 +38,17 @@ jobs:
       - name: MCP server matches the headers
         run: python tools/ci/check_mcp_server.py
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+
+      - name: Check website against the library and build it
+        working-directory: website
+        run: |
+          npm ci
+          npm test
+          npm run build
+
       - name: Required documentation present
         run: |
           for f in README.md CHANGELOG.md FEATURE_STATUS.md PROJECT_BOARD.md ROADMAP.md SECURITY.md; do
