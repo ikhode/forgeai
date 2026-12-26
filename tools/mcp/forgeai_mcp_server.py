@@ -284,6 +284,26 @@ def handle_install_framework(target_path=None, force_download=False):
         "errors": errors
     }
 
+FSS_SCHEMA_FILE = "fss_schema.json"
+
+def find_fss_schema_path():
+    """Locate the FSS JSON Schema, or return None if this installation does not carry it.
+
+    Wheel install: force-included next to this module (site-packages/fss_schema.json).
+    Repository checkout: schemas/fss_schema.json at the repository root.
+    """
+    here = Path(__file__).resolve().parent
+    for candidate in (here / FSS_SCHEMA_FILE, here.parent.parent / "schemas" / FSS_SCHEMA_FILE):
+        if candidate.is_file():
+            return candidate
+    return None
+
+def handle_get_fss_schema():
+    path = find_fss_schema_path()
+    if path is None:
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
 def handle_get_system_info():
     return {
         "framework": "ForgeAI Framework",
@@ -316,7 +336,7 @@ def handle_get_system_info():
             "input_layout": "channel-major [C][H][W]",
             "padding": ["SAME", "VALID"],
             "activations": ["AF_LINEAR", "AF_RELU", "AF_LRELU", "AF_SIGMOID", "AF_TANH", "AF_ELU"],
-            "validated_by": "Audit13_Vision2D (24 checks: finite-difference gradients, pooling routing, Save/Load)"
+            "validated_by": "Audit13_Vision2D (finite-difference gradients, pooling routing, Save/Load)"
         },
         "champion_challenger": {
             "criteria": ["loss", "accuracy", "sharpe"],
@@ -853,12 +873,16 @@ def process_request(req):
     elif method == "resources/read":
         raw_uri = str(params.get("uri", "")).strip()
         uri = urllib.parse.unquote(raw_uri).removesuffix(".md")
+        if uri == "forgeai://fss/schema":
+            schema = handle_get_fss_schema()
+            if schema is None:
+                return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32603, "message": "FSS schema not available: fss_schema.json is not bundled with this installation (expected next to forgeai_mcp_server.py or at schemas/fss_schema.json in a checkout)."}}
+            return {"jsonrpc": "2.0", "id": req_id, "result": {"contents": [{"uri": raw_uri, "mimeType": "application/json", "text": json.dumps(schema, indent=2)}]}}
         res_map = {
-            "forgeai://fss/schema": {"mimeType": "application/json", "text": json.dumps(handle_get_system_info(), indent=2)},
-            "forgeai://docs/architecture": {"mimeType": "text/markdown", "text": "# ForgeAI Framework Architecture\n\n- **Engine**: CInferenceEngine hotpath (< 1.5 µs latency)\n- **Layers**: 11 neural network layers (Dense, LSTM, GRU, BiLSTM, BiGRU, Conv1D, MaxPool1D, LayerNorm, Attention, Dropout, Softmax)\n- **Models**: CSequential (linear stack), CModel (functional DAG)"},
+            "forgeai://docs/architecture": {"mimeType": "text/markdown", "text": "# ForgeAI Framework Architecture\n\n- **Engine**: CInferenceEngine hotpath (< 1.5 µs latency)\n- **Layers**: 14 neural network layers (Dense, LSTM, GRU, BiLSTM, BiGRU, Conv1D, MaxPool1D, Conv2D, MaxPool2D, Flatten, LayerNorm, Attention, Dropout, Softmax)\n- **Models**: CSequential (linear stack), CModel (functional DAG)"},
             "forgeai://docs/benchmarks": {"mimeType": "text/markdown", "text": "# ForgeAI Latency Benchmarks\n\n- **Dense MLP**: 1.20 - 1.58 µs (632k - 833k predictions/sec)\n- **Conv1D**: 3.19 - 4.08 µs (245k - 313k predictions/sec)\n- **Temporal Self-Attention**: 2.26 - 2.76 µs (362k - 443k predictions/sec)\n- **Bidirectional LSTM**: 21.78 - 25.30 µs (39.5k - 45.9k predictions/sec)"},
             "forgeai://docs/cheat_sheet": {"mimeType": "text/markdown", "text": "# ForgeAI MQL5 Quick Reference\n\n```mql5\n#include <ForgeAI/ForgeAI.mqh>\nCSequential *model = new CSequential();\nmodel.Add(new CDenseLayer(64, AF_RELU));\nmodel.Add(new CDenseLayer(3, AF_SOFTMAX));\nmodel.Compile(new CAdam(0.001), new CCategoricalCrossEntropy());\nmodel.Build(12);\nCInferenceEngine engine;\nengine.Freeze(model);\n```"},
-            "forgeai://docs/modules": {"mimeType": "text/markdown", "text": "# ForgeAI Module Catalog\n\n1. core/ — Kernel, identity, diagnostics, plugins\n2. layers/ — 11 neural network layers\n3. models/ — CSequential, CModel\n4. optimizers/ — CAdam, CAdamW, CRMSProp, CSGD\n5. losses/ — CMSE, CMAE, CBinaryCrossEntropy, CCategoricalCrossEntropy\n6. metrics/ — 9 financial & ML metrics\n7. validation/ — CPurgedKFold, CWalkForwardEngine\n8. inference/ — CInferenceEngine hotpath\n9. feedback/ — CAutoFeedback, CReplayBuffer, CChampionChallenger\n10. persistence/ — CSecureIO v3 authenticated binary storage\n11. utils/ — Helper tools & formatting"},
+            "forgeai://docs/modules": {"mimeType": "text/markdown", "text": "# ForgeAI Module Catalog\n\n1. core/ — Kernel, identity, diagnostics, plugins\n2. layers/ — 14 neural network layers\n3. models/ — CSequential, CModel\n4. optimizers/ — CAdam, CAdamW, CRMSProp, CSGD\n5. losses/ — CMSE, CMAE, CBinaryCrossEntropy, CCategoricalCrossEntropy\n6. metrics/ — 9 financial & ML metrics\n7. validation/ — CPurgedKFold, CWalkForwardEngine\n8. inference/ — CInferenceEngine hotpath\n9. feedback/ — CAutoFeedback, CReplayBuffer, CChampionChallenger\n10. persistence/ — CSecureIO v3 authenticated binary storage\n11. utils/ — Helper tools & formatting"},
             "forgeai://docs/continual_learning": {"mimeType": "text/markdown", "text": "# ForgeAI Continual Learning Guide\n\n- **CAutoFeedback**: Online FixMatch confidence filtering + anchor replay\n- **CReplayBuffer**: Experience replay memory for anti-forgetting\n- **CChampionChallenger**: Sharpe ratio rollback protection to prevent strategy collapse"}
         }
         res = res_map.get(uri) or res_map.get(raw_uri)

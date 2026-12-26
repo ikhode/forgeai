@@ -9,11 +9,11 @@ Documentación exhaustiva de la estructura de archivos, módulos y clases reales
 | Archivo | Descripción | Clases / Componentes Clave |
 |---|---|---|
 | `ForgeAI.mqh` | Inclusión maestra del framework | Carga todos los módulos (core, layers, models, optimizers, losses, metrics, callbacks, validation, utils, inference, feedback) |
-| `README.md` | Guía principal del repositorio | Resumen del framework, tabla de componentes, capacidades de la capa kernel y matriz de auditoría de 644 comprobaciones |
+| `README.md` | Guía principal del repositorio | Resumen del framework, tabla de componentes, capacidades de la capa kernel y el último registro de auditoría publicado por el autor (644 comprobaciones, no reproducido en el repo) |
 | `CHANGELOG.md` | Historial de versiones y cambios | Registro de actualizaciones de 0.1.0 a 0.9.0-rc1 |
-| `AUDIT_REPORT.md` | Informe detallado de verificación | Resultados de las suites (644 comprobaciones: 629 en las trece suites + 15 en `Bench_Inference`; apéndice histórico v0.6.1) |
+| `AUDIT_REPORT.md` | Informe detallado de verificación | Registros de ejecución fechados de las suites (ver el informe para cada fecha; apéndice histórico v0.6.1) |
 | `CONTRIBUTING.md` | Guía de contribución | Normas para desarrolladores |
-| `LICENSE` | Licencia del proyecto | GNU AGPL-3.0-only (ver tambiÃ©n `LICENSE-COMMERCIAL.md`) |
+| `LICENSE` | Licencia del proyecto | GNU AGPL-3.0-only (ver también `LICENSE-COMMERCIAL.md`) |
 | `archivos.md` | Catálogo de archivos y API real | Este documento descriptivo |
 
 ---
@@ -29,7 +29,7 @@ Documentación exhaustiva de la estructura de archivos, módulos y clases reales
 | `MatrixOps.mqh` | Utilidades matriciales | Multiplicación, transposición y ajustes matriciales en MQL5 |
 | `Tensor.mqh` | Envoltorio de tensores | Clase `CTensor` para soporte de dimensiones matriciales |
 | `Serialization.mqh` | Persistencia binaria v2 | `SaveMatrixV2`, `LoadMatrixV2`, `SaveVectorV2`, `LoadVectorV2` |
-| `SecureIO.mqh` | Persistencia binaria cifrada v3 | `SaveEncryptedModel`, `LoadEncryptedModel` con verificación HMAC |
+| `SecureIO.mqh` | Persistencia binaria v3 autenticada (keystream SHA-256 + etiqueta; no es AES) | `SaveWeightsSecure`, `LoadWeightsSecure` con verificación de etiqueta |
 | `AutoDiff.mqh` | Autodiferenciación basada en nodos | `CGraphNode`, `CVarNode`, `CAddNode`, `CMulNode` |
 
 ---

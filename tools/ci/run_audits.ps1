@@ -110,9 +110,8 @@ $targets = @()
 $targets += Get-ChildItem -Path $AuditDir -Filter *.mq5 -File -ErrorAction SilentlyContinue
 $targets += Get-ChildItem -Path (Join-Path $ProjectRoot "tests") -Filter *.mq5 -File -ErrorAction SilentlyContinue
 $targets += Get-ChildItem -Path (Join-Path $ProjectRoot "examples") -Filter *.mq5 -File -ErrorAction SilentlyContinue
-# tests\Bench_Inference.mq5 is a compatibility alias of the deployed suite with the
-# same name. Compile each program once, so the progress count and summary.json stay
-# stable no matter which folders are present in a given checkout.
+# Bench_Inference.mq5 lives only in Scripts\ForgeAI_Audit (the old tests\ alias was removed).
+# Compile each program name once, so the progress count and summary.json stay stable.
 $targets = @($targets | Sort-Object -Property BaseName -Unique)
 
 if (-not $SkipCompile) {

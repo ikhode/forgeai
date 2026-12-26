@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SERVERS = ["tools/mcp/forgeai_mcp_server.py", "arcade_forgeai/forgeai_mcp_server.py"]
+SERVERS = ["tools/mcp/forgeai_mcp_server.py"]
 
 # What a literal emitted by the generator may be passed to.
 ARG_KINDS = [

@@ -115,3 +115,62 @@ Expect `version: "0.9.0-rc1"`, `capabilities` containing `kernel`, `plugins`,
 This server is tooling: it describes the library accurately. When a class is renamed, added or
 removed in `Include/ForgeAI/`, the lists in `handle_get_system_info()` and the
 `fss` validation in `handle_validate_fss()` must be updated in the same change.
+
+---
+
+## Nombres de herramientas en Arcade.dev (verificado)
+
+Probado con una sesión MCP real por stdio (protocolo `2025-06-18`) contra el wheel
+`arcade-forgeai` 0.9.0rc1 instalado en un venv limpio, fuera del repositorio. `tools/list`
+devolvió las siete herramientas siguientes. Arcade expone el prefijo `Forgeai_` y el nombre
+de la función en CamelCase, así que los nombres cambian respecto al servidor local.
+
+| Nombre en el servidor local (`tools/mcp`) | Nombre en Arcade (`tools/list`) |
+| --- | --- |
+| `forgeai_install_framework` | `Forgeai_ForgeaiInstallFramework` |
+| `forgeai_validate_fss` | `Forgeai_ForgeaiValidateFss` |
+| `forgeai_generate_ea` | `Forgeai_ForgeaiGenerateEa` |
+| `forgeai_get_system_info` | `Forgeai_ForgeaiGetSystemInfo` |
+| `forgeai_inspect_architecture` | `Forgeai_ForgeaiInspectArchitecture` |
+| `forgeai_inspect_model` | `Forgeai_ForgeaiInspectModel` |
+| `mql5_compile` | `Forgeai_Mql5Compile` |
+
+Un cliente que use Arcade debe llamar a la columna derecha. Las llamadas con los nombres
+locales devuelven `Unknown tool`. Con el mismo método se verificó
+`Forgeai_ForgeaiGetSystemInfo` (resultado válido) y `Forgeai_ForgeaiInspectArchitecture`
+(131 parámetros para una red 12→8→3). El prompt `forgeai_strategy_assistant` existe solo en
+el servidor local; no se comprobó si el adaptador de Arcade lo expone.
+
+## `forgeai_install_framework`: origen actual y riesgo
+
+Estado actual (`handle_install_framework`): si no encuentra `ForgeAI.mqh` junto al script,
+descarga `https://github.com/ikhode/forgeai/archive/refs/heads/main.zip` sin fijar revisión,
+sin verificar hash y sin timeout. Después espera que el archivo tenga un directorio superior
+llamado `forgeai-main`. Un wheel instalado siempre toma esa ruta, porque no contiene el árbol
+del framework.
+
+Riesgos:
+1. **Revisión no fijada.** `main` cambia; el framework copiado puede no ser el de la versión
+   del wheel, aunque la respuesta reporte `FORGEAI_FRAMEWORK_VERSION`.
+2. **Sin verificación de integridad.** Lo que devuelve GitHub para `main` se copia a los
+   directorios `Include` de MT5.
+3. **Nombre de directorio fijo.** Con una descarga por etiqueta, el directorio superior no
+   sería `forgeai-main`. Verificado: el archivo de la etiqueta `v0.9.0-rc1` tiene un único
+   directorio superior, `forgeai-0.9.0-rc1/`, e incluye `ForgeAI.mqh`. Con la lógica actual,
+   una descarga fijada fallaría.
+4. **Sin timeout** en `urlretrieve`.
+
+Propuesta (sin implementar todavía):
+- Fijar la revisión con dos constantes: la etiqueta `v0.9.0-rc1` y su commit peeled
+  `4a6131966d9f53b44d5ea4e8e113a205234a8628` (obtenido con `git ls-remote --tags`).
+- Descargar el archivo del commit fijado, no de `main`.
+- Verificar un manifiesto de SHA-256 por archivo generado en el release, en lugar de un hash
+  del zip. El zip que genera GitHub al vuelo puede cambiar de formato con el tiempo; el hash
+  del zip de la etiqueta observado en esta sesión fue
+  `158ce1687bc33798ff9681b9aafa72f8dc85123cd094dfac502a1542cea5b32e`, pero no debe
+  usarse como garantía estable.
+- Resolver el directorio superior como la única entrada del archivo, no con el nombre fijo.
+- Añadir timeout y rechazar miembros que salgan del directorio de destino.
+- Agregar una comprobación en `tools/ci/check_version.py` que exija que la etiqueta fijada
+  coincida con `FORGEAI_FRAMEWORK_VERSION`.
+- El checkout local (`tools/mcp/../..`) sigue siendo la ruta de desarrollo y no cambia.

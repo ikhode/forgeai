@@ -1,7 +1,7 @@
 # ForgeAI — Feature Status Matrix
 
 **Source of Truth for ForgeAI Capabilities**
-*Last updated: 2026-12-11 — Version 0.9.0-rc1 (audit matrix 644 checks: 13 suites + Bench_Inference, version gate green)*
+*Last updated: 2026-12-11 — Version 0.9.0-rc1 (author's recorded matrix: 644 checks, 13 suites + Bench_Inference, version gate green; the artifact is not in this repository and these figures are not reproduced here)*
 
 ---
 
@@ -123,6 +123,8 @@
 
 ## 9. Audit Suites & Verification
 
+> Figuras por suite: registro histórico del autor (última ejecución registrada 2026-12-05 en MetaTrader 5, build 6230). No están reproducidas en este repositorio y no son resultados actuales. La única cifra vigente es la de 13 suites + benchmark; para comprobar los conteos hay que ejecutar `tools/ci/run_audits.ps1` en MetaTrader 5.
+
 | Suite | Status | Total Checks | Results |
 |---|---|---|---|
 | `Audit01_Core` | 🟢 | 70 | 70 passed, 0 failed, 1 warning (intentional: documented NaN edge case) |
@@ -138,7 +140,7 @@
 | `Audit11_Database` | 🟢 | 91 | 91 passed, 0 failed (trade memory lifecycle, per-symbol / per-timeframe statistics, legacy `ALTER TABLE` migration, quote escaping, key/value state, close semantics, session persistence) |
 | `Audit12_RuntimeOptimizer` | 🟢 | 76 | 76 passed, 0 failed on 2026-12-05 (chart-driven, autonomous runner and the Strategy Tester on the symbol/timeframe that used to fail). Three real defects were found by this suite. (1) `SParamSet::CopyFrom()` called `ArrayCopy` into an unsized array and returned a stale `currentVal`; fixed by resizing before copying. (2) `CRuntimeOptimizer::AddParam()` wrote `isInt` *after* `ClampValue()`, which reads it to decide whether to round: `ArrayResize` does not zero-initialise new struct elements, so an inherited non-zero byte made a decimal parameter read as an integer and `0.5` was rounded to `1.0` non-deterministically. (3) `Init()` did not clear the parameter definition, so the second `OnInit()` that MetaTrader runs on a timeframe/symbol change (globals are not recreated) re-registered the same names, `AddParam()` saw them as duplicates and the EA aborted with `INIT_PARAMETERS_INCORRECT` (32767); `Init()` now starts from an empty definition while `Reset()` keeps it on purpose. |
 | `Bench_Inference` | 🟢 | 15 | 15 passed, 0 failed (latency + throughput assertions) |
-| **TOTAL** | 🟢 | **644** | **644 passed, 0 failed** (629 in the thirteen suites + 15 in `Bench_Inference`) |
+| **TOTAL** | 🟡 | **644** | Registro histórico del autor, no reproducido en este repositorio: 644 (629 in the thirteen suites + 15 in `Bench_Inference`) |
 
 ### Reference EA (`MomentumFlipEA_ForgeAI.mq5`, deployed — not distributed)
 
@@ -212,8 +214,8 @@ consumer does.
 |---|---|---|---|
 | Compile gate (0 errors / 0 warnings) | 🟢 | `tools/ci/run_audits.ps1` | Auto-discovers `Scripts/ForgeAI_Audit`, `tests/`, `examples/`; writes `artifacts/ci/summary.json`; non-zero exit on any failure |
 | GitHub Actions workflow | 🟡 | `.github/workflows/forgeai-ci.yml` | Authored and valid, but **no run has ever started a step**: the account is under a billing hold — `The job was not started because your account is locked due to a billing issue.` (run 47512711228, verified with `gh run view`). External blocker, documented in `docs/ci.md` |
-| Local equivalent of the CI gate | 🟢 | `tools/ci/run_audits.ps1 -SkipRun` | 2026-12-14: version gate OK (0.9.0-rc1 coherent in 4 declarations), 27 programs compiled `0 errors, 0 warnings` (14 audit programs + 8 unique in tests/ + 5 in examples/), `artifacts/ci/summary.json` written, exit code 0 |
-| Suite execution in CI (stage 2) | 🟢 | `tools/ci/run_audits.ps1` / `run_tests.ps1` | Autonomous run on 2026-12-05 with MetaTrader closed: **13/13 suites executed by the runner, 593 checks at that moment; Audit12 later grew from 67 to 76 checks and Audit13 now reports 27, so the current matrix total is 644, 0 failures, `CI RESULT: OK`**. Requires an exclusive terminal; the runner now terminates the instance each suite actually started (PIDs snapshot) and reports a single `BLOCKED` row when MT5 is already open |
+| Local equivalent of the CI gate | 🟡 | `tools/ci/run_audits.ps1 -SkipRun` | Registro histórico del autor, no reproducido en este repositorio. 2026-12-14: version gate OK (0.9.0-rc1 coherent in 4 declarations), 27 programs compiled `0 errors, 0 warnings` (14 audit programs + 8 unique in tests/ + 5 in examples/), `artifacts/ci/summary.json` written, exit code 0 |
+| Suite execution in CI (stage 2) | 🟢 | `tools/ci/run_audits.ps1` / `run_tests.ps1` | Autonomous run on 2026-12-05 with MetaTrader closed: **13/13 suites executed by the runner, 593 checks at that moment; Audit12 later grew from 67 to 76 checks and Audit13 now reports 27, so the author's last recorded matrix total is 644, 0 failures, `CI RESULT: OK`** (registro histórico, no reproducido en este repositorio). Requires an exclusive terminal; the runner now terminates the instance each suite actually started (PIDs snapshot) and reports a single `BLOCKED` row when MT5 is already open |
 
 ---
 

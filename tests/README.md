@@ -89,8 +89,8 @@ in the `Experts` journal.
 AUDIT SUMMARY [<suite>] passed=N failed=M warnings=W => OK|DEFECTS | build <n> x64 | <timestamp>
 ```
 
-Run the whole matrix, then hand that one file to a reviewer. It is the
-difference between "we have 644 checks" and "here is 644 checks, re-run them".
+Run the whole matrix, then hand that one file to a reviewer. A count written
+in the docs is a claim; the artifact produced by a re-run is the evidence.
 
 ## Rules
 

@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, readdirSync } from 'node:fs';
 import { translations } from './i18n.js';
 import { onRequest } from './functions/mcp-server/[[path]].js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const version = read('../ForgeAI.mqh').match(/#define FORGEAI_VERSION_STRING\s+"([^"]+)"/)[1];
 const html = read('index.html');
-const auditCount = read('../FEATURE_STATUS.md').match(/matrix (\d+) checks/)[1];
+// Suite count comes from the files on disk, not from a recorded check total.
+const suiteCount = readdirSync(new URL('../Scripts/ForgeAI_Audit/', import.meta.url)).filter(f => /^Audit\d{2}_.*\.mq5$/.test(f)).length;
 assert.equal(JSON.parse(read('package.json')).version, version);
 assert.ok(html.includes(`class="badge-v">v${version}<`));
 
@@ -16,7 +17,10 @@ const synced = html.replace(/<(\w+)([^>]* data-i18n="([\w]+)"[^>]*)>[\s\S]*?<\/\
 if (process.argv.includes('--sync')) writeFileSync('index.html', synced);
 else assert.equal(html === synced, true, 'Run npm run sync to refresh English HTML');
 for (const [lang, copy] of Object.entries(translations)) {
-  assert.ok(copy.hero_badge.includes(auditCount), lang);
+  // Exact numeric tokens only: "113 suites" must not satisfy a suite count of 13.
+  const badgeNumbers = copy.hero_badge.match(/(?<!\d)\d+(?!\d)/g) ?? [];
+  assert.deepEqual(badgeNumbers, [String(suiteCount)], lang + ' badge must state exactly the suite count');
+  assert.ok(!/\d+\s*(checks|pruebas|testes|Prüfungen|проверки|项检查)/.test(copy.hero_badge), lang + ' badge must not state a check count');
   assert.ok(copy.summary_ready.includes(version), lang);
   for (const key of Object.keys(translations.en)) {
     // Detailed API cards fall back to English outside the two translated editions.

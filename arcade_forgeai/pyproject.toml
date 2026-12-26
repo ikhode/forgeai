@@ -1,6 +1,6 @@
 [project]
 name = "arcade-forgeai"
-version = "0.9.0"
+version = "0.9.0rc1"
 description = "Official ForgeAI Deep Learning & Reinforcement Learning MCP Server for MetaTrader 5 (MT5)"
 requires-python = ">=3.10"
 dependencies = [
@@ -16,4 +16,12 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["."]
+# Only the Arcade adapter ships from this folder. The MCP handlers come from the
+# single source tools/mcp/forgeai_mcp_server.py (no copy is kept here). Build from a
+# repository checkout so that relative path resolves.
+only-include = ["server.py"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"../tools/mcp/forgeai_mcp_server.py" = "forgeai_mcp_server.py"
+# FSS schema served by the forgeai://fss/schema resource; looked up next to the handler.
+"../schemas/fss_schema.json" = "fss_schema.json"

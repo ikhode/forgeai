@@ -14,15 +14,16 @@
 | **In Progress Tasks** | 0 Tasks `[/]` |
 | **Testing Tasks** | 0 Tasks `[?]` |
 | **Backlog Tasks** | 2 Tasks `[ ]` |
-| **Total Verified Audit Checks** | **300 / 300 Passed (100% Green)** + `Bench_Inference` 15/15 |
-| **Audit scripts compiling clean** | **9 / 9** (0 errors, 0 warnings each) |
+| **Total Audit Checks (author's record)** | **300 / 300 passed** (registro histórico del autor, no reproducido en este repositorio) + `Bench_Inference` 15/15 (registro histórico) |
+| **Audit scripts compiling clean (author's record)** | **9 / 9**, 0 errors, 0 warnings each (registro histórico, no reproducido aquí) |
 
-> **Metrics correction (2026-12-01).** The previous summary claimed 31 completed
+> **Estado de las cifras.** Ninguna cifra de checks de esta tabla se ha reproducido en este repositorio. Son registros históricos del autor, anteriores a la versión 0.9.0-rc1. Para una cifra vigente hay que ejecutar `tools/ci/run_audits.ps1` en MetaTrader 5 y tomar `summary.json` y las líneas `AUDIT SUMMARY` de esa ejecución.
+>
+> **Metrics correction (2026-12-01, historical).** The previous summary claimed 31 completed
 > tasks, 7 backlog tasks and 278 audit checks. Recounting the board itself gives
 > 29 completed + 1 backlog before Sprint 12, and `Audit05_Recurrent` really runs
 > **9** checks (not 10), so the suite total is **277** (70 + 45 + 90 + 21 + 9 + 10
-> + 12 + 20). Numbers below are the ones you can reproduce with the scripts in
-> `MQL5/Scripts/ForgeAI_Audit/`.
+> + 12 + 20). These are the author's recorded figures from that date, not results reproduced here.
 
 ---
 
