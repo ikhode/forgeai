@@ -17,7 +17,9 @@ const synced = html.replace(/<(\w+)([^>]* data-i18n="([\w]+)"[^>]*)>[\s\S]*?<\/\
 if (process.argv.includes('--sync')) writeFileSync('index.html', synced);
 else assert.equal(html === synced, true, 'Run npm run sync to refresh English HTML');
 for (const [lang, copy] of Object.entries(translations)) {
-  assert.ok(copy.hero_badge.includes(String(suiteCount)), lang + ' badge must state the suite count');
+  // Exact numeric tokens only: "113 suites" must not satisfy a suite count of 13.
+  const badgeNumbers = copy.hero_badge.match(/(?<!\d)\d+(?!\d)/g) ?? [];
+  assert.deepEqual(badgeNumbers, [String(suiteCount)], lang + ' badge must state exactly the suite count');
   assert.ok(!/\d+\s*(checks|pruebas|testes|Prüfungen|проверки|项检查)/.test(copy.hero_badge), lang + ' badge must not state a check count');
   assert.ok(copy.summary_ready.includes(version), lang);
   for (const key of Object.keys(translations.en)) {
