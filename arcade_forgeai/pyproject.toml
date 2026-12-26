@@ -23,3 +23,5 @@ only-include = ["server.py"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "../tools/mcp/forgeai_mcp_server.py" = "forgeai_mcp_server.py"
+# FSS schema served by the forgeai://fss/schema resource; looked up next to the handler.
+"../schemas/fss_schema.json" = "fss_schema.json"
