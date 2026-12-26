@@ -12,7 +12,7 @@ export const translations = {
     nav_faq: "FAQ",
 
     // Hero Section
-    hero_badge: "644 checks · 13 suites + benchmark ↗",
+    hero_badge: "13 suites + benchmark ↗",
     hero_title_1: "Deep learning",
     hero_title_2: "for MetaTrader 5",
     hero_subtitle: "Build, train and run neural networks in MQL5. Process market data directly in your terminal, without Python or external DLLs at runtime.",
@@ -249,7 +249,7 @@ export const translations = {
     nav_faq: "Preguntas Frecuentes",
 
     // Hero Section
-    hero_badge: "644 pruebas · 13 suites + benchmark ↗",
+    hero_badge: "13 suites de auditoría + benchmark ↗",
     hero_title_1: "Redes neuronales",
     hero_title_2: "en MetaTrader 5",
     hero_subtitle: "Crea, entrena y ejecuta modelos en MQL5. Procesa datos de mercado en tu terminal sin depender de Python ni de DLL externas durante la ejecución.",
@@ -486,7 +486,7 @@ export const translations = {
     nav_faq: "Perguntas Frequentes",
 
     // Hero Section
-    hero_badge: "644 testes · 13 suítes + benchmark ↗",
+    hero_badge: "13 suítes de auditoria + benchmark ↗",
     hero_title_1: "Redes neurais",
     hero_title_2: "no MetaTrader 5",
     hero_subtitle: "Crie, treine e execute modelos em MQL5 diretamente no terminal, sem Python ou DLLs externas em tempo de execução.",
@@ -686,7 +686,7 @@ export const translations = {
     nav_faq: "Частые Вопросы",
 
     // Hero Section
-    hero_badge: "644 проверки · 13 наборов + бенчмарк ↗",
+    hero_badge: "13 наборов аудита + бенчмарк ↗",
     hero_title_1: "Нейросети",
     hero_title_2: "в MetaTrader 5",
     hero_subtitle: "Создавайте, обучайте и запускайте модели на MQL5 прямо в терминале. Для работы не нужны Python и внешние DLL.",
@@ -886,7 +886,7 @@ export const translations = {
     nav_faq: "常见问题",
 
     // Hero Section
-    hero_badge: "644 项检查 · 13 套测试及基准测试 ↗",
+    hero_badge: "13 套审计测试及基准测试 ↗",
     hero_title_1: "深度学习",
     hero_title_2: "原生集成 MetaTrader 5",
     hero_subtitle: "直接在终端中使用 MQL5 构建、训练和运行神经网络。运行时无需 Python 或外部 DLL。",
@@ -1086,7 +1086,7 @@ export const translations = {
     nav_faq: "FAQ",
 
     // Hero Section
-    hero_badge: "644 Prüfungen · 13 Testsuiten + Benchmark ↗",
+    hero_badge: "13 Audit-Testsuiten + Benchmark ↗",
     hero_title_1: "Deep Learning",
     hero_title_2: "für MetaTrader 5",
     hero_subtitle: "Entwickle, trainiere und nutze neuronale Netze in MQL5 direkt im Terminal. Zur Laufzeit brauchst du weder Python noch externe DLLs.",
