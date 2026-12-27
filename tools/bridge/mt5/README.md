@@ -5,7 +5,7 @@ Arnés que compara `CGBDTModel::LoadText` y `PredictRaw` / `PredictProba` / `Pre
 
 > **Estado: EJECUTADO Y APROBADO en MetaTrader 5 (build 6410).**
 > Ejecución realizada el 2026-12-27 en MT5 build 6410 x64.
-> `ForgeAI_Bridge_Report.txt` y `ForgeAI_Audit_Log.txt` verificados por `check_report.py`:
+> `check_report.py` validó el reporte (`ForgeAI_Bridge_Report.txt`) y los 52 fixtures por SHA-256 en la copia de MT5; la línea `AUDIT SUMMARY [BRIDGE_EQUIVALENCE]` (`passed=89 failed=0 warnings=0`) se comprobó por separado en `ForgeAI_Audit_Log.txt`.
 > **14/14 casos aprobados**, **12,608 checks** (0 fallos, 0 mismatches, error absoluto máx. `4.97e-7` <= tol `1e-5`).
 
 ## Estado de la verificación
