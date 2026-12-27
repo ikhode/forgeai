@@ -211,10 +211,16 @@ def build_case(out, spec, data):
     _write_rows(in_csv, X_eval)
     _write_rows(exp_csv, expv)
 
+    # K del modelo (num_class), no la anchura de la referencia: el label-only tiene 1 columna.
+    k_model = int(params["num_class"]) if "num_class" in params else 1
+    header_k = int(REF.read_fgb(fgb)[0]["n_classes"])
+    if header_k != k_model:
+        raise SystemExit(f"{name}: n_classes de la cabecera {header_k} != modelo {k_model}")
+
     return {
         "name": name, "family": family, "kind": kind, "objective_key": params.get("objective", ""),
         "model": model_path.name, "fgb": fgb.name, "inputs": in_csv.name, "expect": exp_csv.name,
-        "n_features": N_FEAT, "n_classes": int(expv.shape[1]) if kind.startswith("multiclass") else 1,
+        "n_features": N_FEAT, "n_classes": k_model,
         "rows": int(X_eval.shape[0]), "cols": int(expv.shape[1]), "boundary_rows": bool(boundary),
         "self_check_max_abs_error": self_err,
     }
@@ -249,6 +255,54 @@ CASES = [
 ]
 
 
+def _structurally_valid(path):
+    """True si la cabecera n_trees y cada bloque 'tree t n' coinciden con los nodos presentes."""
+    lines = [ln for ln in Path(path).read_bytes().decode("ascii").split("\r\n") if ln]
+    hdr = {}
+    declared, counted, trees_seen = [], [], []
+    for ln in lines:
+        p = ln.split()
+        if p[0] == "tree":
+            declared.append(int(p[2]))
+            counted.append(0)
+        elif p[0] == "node":
+            counted[-1] += 1
+        elif p[0] != "#" and not ln.startswith("#"):
+            hdr[p[0]] = p[1]
+    n_trees = int(hdr["n_trees"])
+    return n_trees == len(declared) and declared == counted
+
+
+def build_negative_cases(out):
+    """Ficheros que LoadText debe RECHAZAR. Se derivan de un export real y se verifica
+    su invalidez estructural antes de escribirlos."""
+    src = out / "xgb_reg_squared_json.fgb.txt"
+    lines = [ln for ln in src.read_bytes().decode("ascii").split("\r\n") if ln]
+    last_node = max(i for i, ln in enumerate(lines) if ln.startswith("node "))
+    truncated = lines[:last_node] + lines[last_node + 1:]
+    ntrees = [ln.replace("n_trees 5", "n_trees 9") if ln.startswith("n_trees ") else ln for ln in lines]
+    specs = [
+        ("neg_load_truncated", truncated),
+        ("neg_load_ntrees", ntrees),
+    ]
+    records = []
+    for name, body in specs:
+        path = out / f"{name}.fgb.txt"
+        with open(path, "w", encoding="ascii", newline="\n") as fh:
+            fh.write("\r\n".join(body) + "\r\n")
+        if _structurally_valid(path):
+            raise SystemExit(f"{name}: el fichero negativo es valido estructuralmente")
+        if not _structurally_valid(src):
+            raise SystemExit("el export de referencia no es valido estructuralmente")
+        records.append({
+            "name": name, "family": "neg", "kind": "load_reject", "objective_key": "",
+            "model": path.name, "fgb": path.name, "inputs": "none", "expect": "none",
+            "n_features": N_FEAT, "n_classes": 1, "rows": 0, "cols": 0, "boundary_rows": False,
+            "self_check_max_abs_error": 0.0,
+        })
+    return records
+
+
 def _sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -263,6 +317,7 @@ def main(argv=None):
     data = make_data()
 
     records = [build_case(out, spec, data) for spec in CASES]
+    records += build_negative_cases(out)
 
     lines = []
     for r in records:

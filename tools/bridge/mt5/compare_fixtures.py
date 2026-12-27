@@ -76,7 +76,7 @@ def compare_cases_only(generated, versioned):
         worst = max(worst, err)
         if err > tol:
             problems.append(f"{rec['name']}: autocomprobacion {err:.3e} > {tol:g}")
-        if rec["rows"] <= 0:
+        if rec["kind"] != "load_reject" and rec["rows"] <= 0:
             problems.append(f"{rec['name']}: sin filas")
     print(f"cases-only: {len(gen_names)} casos generados, error maximo {worst:.3e}, tolerancia {tol:g}")
     print(f"xgboost generado={manifest['versions']['xgboost']} "

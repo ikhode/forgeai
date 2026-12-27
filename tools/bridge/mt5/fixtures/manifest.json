@@ -134,7 +134,7 @@
       "inputs": "xgb_softmax_labels.in.csv",
       "expect": "xgb_softmax_labels.exp.csv",
       "n_features": 4,
-      "n_classes": 1,
+      "n_classes": 3,
       "rows": 300,
       "cols": 1,
       "boundary_rows": false,
@@ -203,6 +203,38 @@
       "cols": 3,
       "boundary_rows": false,
       "self_check_max_abs_error": 1.1102230246251565e-16
+    },
+    {
+      "name": "neg_load_truncated",
+      "family": "neg",
+      "kind": "load_reject",
+      "objective_key": "",
+      "model": "neg_load_truncated.fgb.txt",
+      "fgb": "neg_load_truncated.fgb.txt",
+      "inputs": "none",
+      "expect": "none",
+      "n_features": 4,
+      "n_classes": 1,
+      "rows": 0,
+      "cols": 0,
+      "boundary_rows": false,
+      "self_check_max_abs_error": 0.0
+    },
+    {
+      "name": "neg_load_ntrees",
+      "family": "neg",
+      "kind": "load_reject",
+      "objective_key": "",
+      "model": "neg_load_ntrees.fgb.txt",
+      "fgb": "neg_load_ntrees.fgb.txt",
+      "inputs": "none",
+      "expect": "none",
+      "n_features": 4,
+      "n_classes": 1,
+      "rows": 0,
+      "cols": 0,
+      "boundary_rows": false,
+      "self_check_max_abs_error": 0.0
     }
   ]
 }
