@@ -754,8 +754,12 @@ public:
       double s = m_base_score;
       if(m_objective == GBDT_MULTICLASS)
         {
-         //--- margen de la clase 0; usa PredictProba(x, out[]) para el resto
-         if(m_n_trees > 0) s += m_learning_rate * TreePredictAbs(0, x);
+         //--- margen de la clase 0: base + lr * suma de TreePredictAbs(r*K, x)
+         //--- sobre TODAS las rondas r. Solo se usan los indices r*K < m_n_trees.
+         //--- PredictProba(x, out[]) devuelve las K clases.
+         int K = MathMax(1, m_n_classes);
+         for(int r = 0; r < m_n_rounds && r * K < m_n_trees; r++)
+            s += m_learning_rate * TreePredictAbs(r * K, x);
          return s;
         }
       for(int t = 0; t < m_n_trees; t++)
