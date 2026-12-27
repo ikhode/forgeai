@@ -3,6 +3,25 @@
 All notable changes to ForgeAI are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **`models/GradientBoosting.mqh` (D1, verificado en MT5 build 6410):** `PredictRaw` en multiclase devolvia solo el margen de la ronda 0. Ahora suma `lr * TreePredictAbs(r*K, x)` sobre todas las rondas (`r < m_n_rounds`, `r*K < m_n_trees`) mas la base. Regresion y binario no cambian. Sin cambio de firma. Verificado en MT5 build 6410 (12,608 checks aprobados).
+- **`tools/bridge/mt5/gen_fixtures.py`:** `n_classes` de `multiclass_label` sale del modelo (antes 1, lo que habria hecho fallar `NClasses()` en MT5).
+- **`tools/bridge/forgeai_xgboost_bridge.py`:** `binary:logitraw` se exporta como regresion (salida = margen, sin sigmoide). `reg:logistic` se exporta como binario con sigmoide y enlace logit. Los objetivos cuya prediccion no puede representar el consumidor MQL5 (`binary:hinge`, `count:poisson`, `reg:gamma`, `reg:tweedie`, `survival:cox`, `survival:aft`, `reg:quantileerror`, y cualquier objetivo desconocido) se rechazan con un error y no se escribe ningun fichero.
+- **LightGBM:** el objetivo `binary` se exportaba como regresion; ahora es binario con sigmoide. El margen inicial de LightGBM (0) ya es margen y no recibe enlace.
+- **`base_score` fuera de (0, 1)** en objetivos logisticos se rechaza en lugar de recortarse en silencio.
+- **Valores no finitos:** `num()` y `shift_left()` rechazan NaN e ±Inf en lugar de escribir `0.0`.
+- **Enrutado NaN por defecto:** los modelos con `default_left` (XGBoost), `missing==yes` (dump) o LightGBM sin `missing_type NaN` se rechazan sin escribir salida. Solo se exportan con `--finite-inputs-only`, que documenta que las entradas deben ser finitas.
+- **LightGBM:** `binary` solo acepta `sigmoid:1` y `multiclass` solo `num_class:*`; otras transformaciones se rechazan.
+- **Escritura atomica:** la salida se escribe en `<out>.tmp` y se reemplaza con `os.replace`. Un rechazo no deja ficheros parciales ni sobrescribe el existente.
+
+### Added
+- `tools/bridge/test_xgboost_bridge.py`: 31 pruebas, incluidas LightGBM regresion, binario y multiclase; rutas `.ubj`; base vectorial en `multi:softprob`; fronteras de split; rechazos sin salida y sin sobrescritura.
+- `.github/workflows/forgeai-ci.yml`: job `bridge-python` (Python 3.10 y 3.13) con dependencias fijadas en `tools/bridge/requirements-py{310,313}.txt`. Sin cambios en los jobs ni disparadores existentes. Pendiente de ejecucion en GitHub Actions.
+- `tools/bridge/mt5/` (**verificado en MT5 build 6410**): generador reproducible de fixtures (`gen_fixtures.py`, 12 casos de equivalencia y 2 negativos de carga, XGBoost 3.5.0 y LightGBM 4.7.0), script MQL5 `ForgeAI_BridgeEquivalence.mq5` que usa `CGBDTModel::LoadText` y `AuditHarness.mqh` con informe v2 (checks, metodos, peor caso), verificador `check_report.py` con copia verificable por SHA-256, y pruebas `test_check_report.py` (48 pruebas en Python) y `test_multiclass_margin.py` (oraculo Python de D1, 7 pruebas). Columna de margen de clase 0 en los casos multiclase; 12 casos predictivos y 2 negativos de carga; 12 608 checks evaluados y aprobados en MT5.
+- Defectos de produccion documentados, no corregidos (fuera de contrato; ver `tools/bridge/mt5/README.md`): entradas no finitas (D2); longitud de `x` no validada (D3); `LoadText` acepta cabeceras incompletas (D4).
+
 ## [0.9.0-rc1] — 2026-12-10
 
 ### Added & Unified Persistence

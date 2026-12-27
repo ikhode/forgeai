@@ -124,3 +124,40 @@ jobs:
           name: forgeai-execution-logs
           path: artifacts/ci
           if-no-files-found: ignore
+
+  bridge-python:
+    name: XGBoost/LightGBM bridge (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    # Python only: no MetaTrader 5 here. The MQL5 equivalence run
+    # (tools/bridge/mt5/ForgeAI_BridgeEquivalence.mq5) is NOT part of this job.
+    # 3.13 (xgboost 3.5.0) must reproduce the versioned fixtures exactly.
+    # 3.10 (xgboost 3.2.0) cannot match them: it validates numerical equivalence
+    # against its own XGBoost oracle instead.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.10"
+            requirements: tools/bridge/requirements-py310.txt
+            check: cases-only
+          - python-version: "3.13"
+            requirements: tools/bridge/requirements-py313.txt
+            check: strict
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install pinned dependencies
+        run: python -m pip install -r "${{ matrix.requirements }}"
+
+      - name: Bridge unit tests
+        run: python -m unittest discover -s tools/bridge -p "test_xgboost_bridge.py" -v
+
+      - name: Regenerate fixtures into a temporary directory
+        run: python tools/bridge/mt5/gen_fixtures.py --out "${{ runner.temp }}/bridge-fixtures"
+
+      - name: Compare with the versioned fixtures
+        run: python tools/bridge/mt5/compare_fixtures.py --generated "${{ runner.temp }}/bridge-fixtures" --mode ${{ matrix.check }}
