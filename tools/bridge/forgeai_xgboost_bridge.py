@@ -51,11 +51,17 @@ Notas de compatibilidad
   usa `default_left`, el enrutado del missing puede diferir: normaliza las features
   antes de predecir.
 * `base_score` en XGBoost se guarda en el espacio de la prediccion; el puente lo pasa
-  a margen con el mismo enlace que XGBoost: `logit()` para `binary:logistic` y
-  `reg:logistic`, `log()` para `count:poisson`, `reg:gamma`, `reg:tweedie` y
-  `survival:*`, identidad para el resto (incluidos `binary:logitraw` y `binary:hinge`).
-  Con enlace `log` la cabecera queda como regresion: `PredictRaw()` devuelve el margen
-  y la prediccion de XGBoost es `MathExp()` de ese valor.
+  a margen con el enlace que usa XGBoost para ese objetivo: `logit()` para
+  `binary:logistic` y `reg:logistic`; identidad para `binary:logitraw`, las regresiones
+  `reg:*` soportadas y los multiclase. Verificado contra XGBoost 3.5 en
+  `test_xgboost_bridge.py`.
+* Objetivos que el consumidor MQL5 no puede representar sin cambios en MQL5 se
+  **rechazan** con un error explicito y no se escribe ningun fichero: `binary:hinge`
+  (la salida es una etiqueta 0/1), `count:poisson`, `reg:gamma`, `reg:tweedie`,
+  `survival:cox`, `survival:aft` (la salida es `exp(margen)`) y `reg:quantileerror`.
+  Los objetivos desconocidos tambien se rechazan.
+* LightGBM: el margen inicial es 0 y ya es margen, por lo que no se aplica enlace.
+  El objetivo `binary` se exporta como binario (sigmoide); `regression` como regresion.
 * Desde XGBoost 3.1 `base_score` se guarda como vector (`"[5E-1]"`) y en `multi:*`
   trae un margen por clase: como la cabecera solo tiene un `base_score`, el puente
   suma el margen de cada clase a las hojas de su primer arbol. Usa `--base-score`
@@ -307,32 +313,87 @@ def load_lightgbm(path: str):
 # ----------------------------------------------------------------------
 # Objetivo y margen inicial
 # ----------------------------------------------------------------------
-# Enlace con el que XGBoost pasa base_score a margen (ProbToMargin de cada objetivo).
-XGB_LOGIT_LINK = ("binary:logistic", "reg:logistic")
-XGB_LOG_LINK = ("count:poisson", "reg:gamma", "reg:tweedie", "survival:cox", "survival:aft")
+# Salida de ForgeAI: OBJ_REGRESSION = identidad, OBJ_BINARY = sigmoide,
+# OBJ_MULTICLASS = softmax. El enlace indica como pasar base_score a margen.
+#   "logit"    -> margen = logit(base_score)   (base_score en espacio de probabilidad)
+#   "identity" -> margen = base_score
+XGB_SUPPORTED = {
+    "binary:logistic":      (OBJ_BINARY, "logit"),
+    "reg:logistic":         (OBJ_BINARY, "logit"),
+    "binary:logitraw":      (OBJ_REGRESSION, "identity"),
+    "reg:squarederror":     (OBJ_REGRESSION, "identity"),
+    "reg:absoluteerror":    (OBJ_REGRESSION, "identity"),
+    "reg:pseudohubererror": (OBJ_REGRESSION, "identity"),
+    "multi:softprob":       (OBJ_MULTICLASS, "identity"),
+    "multi:softmax":        (OBJ_MULTICLASS, "identity"),  # PredictClass coincide; PredictProba no es la salida de etiqueta
+}
+
+# Objetivos cuya prediccion no puede expresarse en ForgeAI sin cambios en MQL5.
+XGB_REJECTED = {
+    "binary:hinge": "la prediccion es una etiqueta 0/1, no una probabilidad ni un margen",
+    "count:poisson": "la prediccion es exp(margen) y la regresion de ForgeAI no aplica exp",
+    "reg:gamma": "la prediccion es exp(margen) y la regresion de ForgeAI no aplica exp",
+    "reg:tweedie": "la prediccion es exp(margen) y la regresion de ForgeAI no aplica exp",
+    "survival:cox": "la prediccion es exp(margen) y la regresion de ForgeAI no aplica exp",
+    "survival:aft": "la prediccion es exp(margen) y la regresion de ForgeAI no aplica exp",
+    "reg:quantileerror": "la salida tiene un valor por cuantil",
+}
+
+# LightGBM: primer token de `objective` en dump_model() (p. ej. "binary sigmoid:1").
+# Su margen inicial es 0 y ya esta en espacio de margen: el enlace es "identity".
+LGB_SUPPORTED = {
+    "regression": (OBJ_REGRESSION, "identity"),
+    "regression_l2": (OBJ_REGRESSION, "identity"),
+    "l2": (OBJ_REGRESSION, "identity"),
+    "binary": (OBJ_BINARY, "identity"),
+    "multiclass": (OBJ_MULTICLASS, "identity"),
+}
 
 
-def classify_objective(obj_name: str, n_class: int):
+def classify_objective(obj_name: str, n_class: int, source: str = "xgboost"):
+    """Devuelve (objetivo ForgeAI, n_classes, enlace de base_score).
+
+    Lanza SystemExit si el objetivo no puede exportarse con exactitud; en ese caso
+    no se escribe ningun fichero.
+    """
+    if source == "lightgbm":
+        tokens = obj_name.split()
+        name = tokens[0].lower() if tokens else ""
+        if name == "multiclass" or n_class > 1:
+            if name != "multiclass":
+                raise SystemExit("LightGBM: objetivo '%s' no soportado con n_class > 1." % obj_name)
+            return OBJ_MULTICLASS, max(2, n_class), "identity"
+        if name in LGB_SUPPORTED:
+            obj, link = LGB_SUPPORTED[name]
+            return obj, 1, link
+        raise SystemExit("LightGBM: objetivo '%s' no soportado. Soportados: %s."
+                         % (obj_name, ", ".join(sorted(LGB_SUPPORTED))))
+
     name = obj_name.lower()
-    if n_class > 1 or name.startswith("multi:"):
-        return OBJ_MULTICLASS, max(2, n_class)
-    if name.startswith("binary:") or name == "reg:logistic":
-        return OBJ_BINARY, 1
-    if name.startswith("rank:") or name.startswith("lambdarank"):
-        print("AVISO: objetivo de ranking importado como regresion L2 (solo se transpone el score).")
-    if name in XGB_LOG_LINK:
-        print("AVISO: %s usa enlace log: PredictRaw() devuelve el margen; la prediccion de "
-              "XGBoost es MathExp() de ese valor." % obj_name)
-    return OBJ_REGRESSION, 1
+    if name.startswith("multi:") or n_class > 1:
+        if name not in XGB_SUPPORTED or XGB_SUPPORTED[name][0] != OBJ_MULTICLASS:
+            raise SystemExit("XGBoost: objetivo multiclase '%s' no soportado." % obj_name)
+        return OBJ_MULTICLASS, max(2, n_class), "identity"
+    if name in XGB_REJECTED:
+        raise SystemExit("XGBoost: objetivo '%s' no exportable a ForgeAI: %s. "
+                         "No se ha escrito ningun fichero." % (obj_name, XGB_REJECTED[name]))
+    if name in XGB_SUPPORTED:
+        obj, link = XGB_SUPPORTED[name]
+        return obj, 1, link
+    if name.startswith("rank:"):
+        print("AVISO: %s se exporta como regresion identidad: la salida es el score de ranking "
+              "(margen), no una probabilidad." % obj_name)
+        return OBJ_REGRESSION, 1, "identity"
+    raise SystemExit("XGBoost: objetivo '%s' no soportado. Soportados: %s."
+                     % (obj_name, ", ".join(sorted(XGB_SUPPORTED))))
 
 
-def to_margin(obj_name: str, base: float) -> float:
-    name = obj_name.lower()
-    if name in XGB_LOGIT_LINK:
-        b = min(max(base, 1e-9), 1.0 - 1e-9)
-        return log(b / (1.0 - b))
-    if name in XGB_LOG_LINK:
-        return log(max(base, 1e-300))
+def to_margin(link: str, base: float) -> float:
+    """Pasa base_score al margen inicial segun el enlace del objetivo."""
+    if link == "logit":
+        if not (0.0 < base < 1.0):
+            raise SystemExit("base_score=%r debe estar en (0, 1) para un objetivo logistico." % base)
+        return log(base / (1.0 - base))
     return base
 
 
@@ -409,14 +470,15 @@ def main(argv=None) -> int:
     else:
         trees, n_features, base, obj_name, n_class = load_lightgbm(args.model)
 
-    objective, n_classes = classify_objective(obj_name, n_class)
+    source = "lightgbm" if fmt == "lightgbm" else "xgboost"
+    objective, n_classes, link = classify_objective(obj_name, n_class, source)
     if args.base_score is not None:
         base_margin = args.base_score
     elif objective == OBJ_MULTICLASS:
-        fold_class_margins(trees, base, n_classes)
+        fold_class_margins(trees, [to_margin(link, b) for b in base], n_classes)
         base_margin = 0.0
     else:
-        base_margin = to_margin(obj_name, base[0])
+        base_margin = to_margin(link, base[0])
     depth = max_depth_of(trees)
 
     write_model(args.out, trees, n_features, objective, n_classes, base_margin,

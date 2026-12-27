@@ -3,6 +3,16 @@
 All notable changes to ForgeAI are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **`tools/bridge/forgeai_xgboost_bridge.py`:** `binary:logitraw` se exporta como regresion (salida = margen, sin sigmoide). `reg:logistic` se exporta como binario con sigmoide y enlace logit. Los objetivos cuya prediccion no puede representar el consumidor MQL5 (`binary:hinge`, `count:poisson`, `reg:gamma`, `reg:tweedie`, `survival:cox`, `survival:aft`, `reg:quantileerror`, y cualquier objetivo desconocido) se rechazan con un error y no se escribe ningun fichero.
+- **LightGBM:** el objetivo `binary` se exportaba como regresion; ahora es binario con sigmoide. El margen inicial de LightGBM (0) ya es margen y no recibe enlace.
+- **`base_score` fuera de (0, 1)** en objetivos logisticos se rechaza en lugar de recortarse en silencio.
+
+### Added
+- `tools/bridge/test_xgboost_bridge.py`: pruebas de equivalencia numerica del exportador contra XGBoost real (y LightGBM si esta instalado). No cubren el consumidor MQL5.
+
 ## [0.9.0-rc1] — 2026-12-10
 
 ### Added & Unified Persistence
