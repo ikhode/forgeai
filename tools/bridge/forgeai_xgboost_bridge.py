@@ -93,10 +93,11 @@ def num(value) -> str:
 
     `repr()` de Python usa el algoritmo "shortest round-trip", de modo que
     `float(num(v)) == v` siempre. MQL5 lo parsea con `StringToDouble()`.
+    Un valor no finito no tiene representacion: se rechaza en lugar de escribir 0.0.
     """
     v = float(value)
     if not math.isfinite(v):
-        return "0.0"
+        raise SystemExit("Valor no finito (%r) en el modelo: no se puede exportar a ForgeAI." % value)
     return repr(v)
 
 
@@ -123,7 +124,7 @@ def shift_left(thr: float) -> float:
     `thr` y el float32 anterior (un empate redondea al de mantisa par).
     """
     if not math.isfinite(thr):
-        return 0.0
+        raise SystemExit("Umbral de split no finito (%r): no exportable." % thr)
     thr = to_f32(thr)
     lo = prev_f32(thr)
     mid = (lo + thr) / 2.0
@@ -176,19 +177,24 @@ def max_depth_of(trees: list) -> int:
 # ----------------------------------------------------------------------
 # XGBoost: JSON nativo del modelo (precision completa)
 # ----------------------------------------------------------------------
-def parse_xgb_native_tree(t: dict) -> list:
+def parse_xgb_native_tree(t: dict):
+    """Devuelve (nodos, divisiones con default_left=true). Ver `nan_unsafe` en main()."""
     left = t["left_children"]
     right = t["right_children"]
     feat = t["split_indices"]
     cond = t["split_conditions"]
+    default_left = t.get("default_left", [0] * len(feat))
 
     nodes = []
+    unsafe = 0
     for i in range(len(feat)):
         if left[i] < 0 or right[i] < 0:
             nodes.append(leaf(cond[i]))
         else:
             nodes.append(split(feat[i], shift_left(cond[i]), left[i], right[i]))
-    return nodes
+            if default_left[i]:
+                unsafe += 1
+    return nodes, unsafe
 
 
 def load_xgb_native(path: str):
@@ -205,8 +211,10 @@ def load_xgb_native(path: str):
     obj_name = str(objective.get("name", "reg:squarederror"))
     n_class = int(param.get("num_class", 0) or 0)
 
-    trees = [parse_xgb_native_tree(t) for t in trees_raw]
-    return trees, n_features, base_score, obj_name, n_class
+    parsed = [parse_xgb_native_tree(t) for t in trees_raw]
+    trees = [p[0] for p in parsed]
+    nan_unsafe = sum(p[1] for p in parsed)
+    return trees, n_features, base_score, obj_name, n_class, nan_unsafe
 
 
 # ----------------------------------------------------------------------
@@ -222,8 +230,10 @@ def xgb_feature_index(split_name: str, feature_names) -> int:
                      "(--format xgb-json) o pasa un modelo con nombres de feature por defecto." % s)
 
 
-def parse_xgb_dump_tree(root: dict, feature_names) -> list:
+def parse_xgb_dump_tree(root: dict, feature_names):
+    """Devuelve (nodos, divisiones con NaN yendo a la rama `yes`)."""
     nodes: list = []
+    unsafe = [0]
 
     def visit(node: dict) -> int:
         me = len(nodes)
@@ -236,10 +246,12 @@ def parse_xgb_dump_tree(root: dict, feature_names) -> list:
         ri = visit(kids[int(node["no"])])
         f = xgb_feature_index(node["split"], feature_names)
         nodes[me] = split(f, shift_left(float(node["split_condition"])), li, ri)
+        if int(node["missing"]) == int(node["yes"]):
+            unsafe[0] += 1
         return me
 
     visit(root)
-    return nodes
+    return nodes, unsafe[0]
 
 
 def load_xgb_booster(path: str):
@@ -259,15 +271,23 @@ def load_xgb_booster(path: str):
     n_class = int(param.get("num_class", 0) or 0)
 
     dumps = booster.get_dump(dump_format="json")
-    trees = [parse_xgb_dump_tree(json.loads(d), booster.feature_names) for d in dumps]
-    return trees, n_features, base_score, obj_name, n_class
+    parsed = [parse_xgb_dump_tree(json.loads(d), booster.feature_names) for d in dumps]
+    trees = [p[0] for p in parsed]
+    nan_unsafe = sum(p[1] for p in parsed)
+    return trees, n_features, base_score, obj_name, n_class, nan_unsafe
 
 
 # ----------------------------------------------------------------------
 # LightGBM
 # ----------------------------------------------------------------------
-def parse_lgb_node(root: dict) -> list:
+def parse_lgb_node(root: dict):
+    """Devuelve (nodos, divisiones cuyo tratamiento de NaN difiere de ForgeAI).
+
+    ForgeAI envia NaN a la derecha. LightGBM solo coincide si `missing_type` es "NaN"
+    y `default_left` es false; con "None" o "Zero" convierte NaN en 0.
+    """
     nodes: list = []
+    unsafe = [0]
 
     def is_leaf(node: dict) -> bool:
         return "leaf_value" in node and "split_feature" not in node
@@ -285,12 +305,14 @@ def parse_lgb_node(root: dict) -> list:
         li = visit(node["left_child"])
         ri = visit(node["right_child"])
         nodes[me] = split(node["split_feature"], node["threshold"], li, ri)
+        if not (str(node.get("missing_type", "None")) == "NaN" and node.get("default_left") is False):
+            unsafe[0] += 1
         return me
 
     if is_leaf(root):
-        return [leaf(root["leaf_value"])]
+        return [leaf(root["leaf_value"])], 0
     visit(root)
-    return nodes
+    return nodes, unsafe[0]
 
 
 def load_lightgbm(path: str):
@@ -302,12 +324,14 @@ def load_lightgbm(path: str):
     booster = lgb.Booster(model_file=path)
     dump = booster.dump_model()
 
-    trees = [parse_lgb_node(t["tree_structure"]) for t in dump["tree_info"]]
+    parsed = [parse_lgb_node(t["tree_structure"]) for t in dump["tree_info"]]
+    trees = [p[0] for p in parsed]
+    nan_unsafe = sum(p[1] for p in parsed)
     obj_name = str(dump.get("objective", "regression"))
     n_class = int(dump.get("num_class", 1) or 1)
     n_features = int(booster.num_feature())
     # LightGBM no guarda base_score: la prediccion arranca en 0 (margen).
-    return trees, n_features, [0.0], obj_name, n_class
+    return trees, n_features, [0.0], obj_name, n_class, nan_unsafe
 
 
 # ----------------------------------------------------------------------
@@ -359,15 +383,23 @@ def classify_objective(obj_name: str, n_class: int, source: str = "xgboost"):
     if source == "lightgbm":
         tokens = obj_name.split()
         name = tokens[0].lower() if tokens else ""
-        if name == "multiclass" or n_class > 1:
-            if name != "multiclass":
-                raise SystemExit("LightGBM: objetivo '%s' no soportado con n_class > 1." % obj_name)
-            return OBJ_MULTICLASS, max(2, n_class), "identity"
-        if name in LGB_SUPPORTED:
-            obj, link = LGB_SUPPORTED[name]
-            return obj, 1, link
-        raise SystemExit("LightGBM: objetivo '%s' no soportado. Soportados: %s."
-                         % (obj_name, ", ".join(sorted(LGB_SUPPORTED))))
+        params = tokens[1:]
+        if name not in LGB_SUPPORTED:
+            raise SystemExit("LightGBM: objetivo '%s' no soportado. Soportados: %s."
+                             % (obj_name, ", ".join(sorted(LGB_SUPPORTED))))
+        # Parametros que cambian la salida: sigmoid distinto de 1, sqrt, etc. -> rechazo.
+        for p in params:
+            if name == "binary" and p == "sigmoid:1":
+                continue
+            if name == "multiclass" and p.startswith("num_class:"):
+                continue
+            raise SystemExit("LightGBM: parametro de objetivo '%s' no soportado en '%s'." % (p, obj_name))
+        obj, link = LGB_SUPPORTED[name]
+        if obj == OBJ_MULTICLASS:
+            return OBJ_MULTICLASS, max(2, n_class), link
+        if n_class > 1:
+            raise SystemExit("LightGBM: objetivo '%s' con n_class=%d no soportado." % (obj_name, n_class))
+        return obj, 1, link
 
     name = obj_name.lower()
     if name.startswith("multi:") or n_class > 1:
@@ -430,9 +462,15 @@ def write_model(out_path: str, trees: list, n_features: int, objective: int,
             lines.append("node %d %s %d %d %s" % (nd["feature"], num(nd["threshold"]),
                                                  nd["left"], nd["right"], num(nd["value"])))
 
-    payload = "\r\n".join(lines) + "\r\n"
-    with open(out_path, "wb") as fh:
-        fh.write(payload.encode("ascii", errors="strict"))
+    payload = ("\r\n".join(lines) + "\r\n").encode("ascii", errors="strict")
+    tmp_path = out_path + ".tmp"
+    try:
+        with open(tmp_path, "wb") as fh:
+            fh.write(payload)
+        os.replace(tmp_path, out_path)
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
 
 
 # ----------------------------------------------------------------------
@@ -457,6 +495,9 @@ def main(argv=None) -> int:
     ap.add_argument("--base-score", type=float, default=None,
                     help="Margen inicial explicito (ya en espacio de logit para binario).")
     ap.add_argument("--max-bins", type=int, default=64, help="Valor informativo de la cabecera.")
+    ap.add_argument("--finite-inputs-only", action="store_true",
+                    help="Acepta modelos con divisiones que usan la rama por defecto para NaN, "
+                         "SOLO si el consumidor garantiza entradas finitas. Sin este flag se rechazan.")
     args = ap.parse_args(argv)
 
     fmt = detect_format(args.model) if args.format == "auto" else args.format
@@ -464,14 +505,21 @@ def main(argv=None) -> int:
         raise SystemExit("No existe el modelo: %s" % args.model)
 
     if fmt == "xgb-json":
-        trees, n_features, base, obj_name, n_class = load_xgb_native(args.model)
+        trees, n_features, base, obj_name, n_class, nan_unsafe = load_xgb_native(args.model)
     elif fmt == "xgb":
-        trees, n_features, base, obj_name, n_class = load_xgb_booster(args.model)
+        trees, n_features, base, obj_name, n_class, nan_unsafe = load_xgb_booster(args.model)
     else:
-        trees, n_features, base, obj_name, n_class = load_lightgbm(args.model)
+        trees, n_features, base, obj_name, n_class, nan_unsafe = load_lightgbm(args.model)
 
     source = "lightgbm" if fmt == "lightgbm" else "xgboost"
     objective, n_classes, link = classify_objective(obj_name, n_class, source)
+    if nan_unsafe and not args.finite_inputs_only:
+        raise SystemExit("%d divisiones tratan NaN de forma distinta a ForgeAI (que envia NaN a la "
+                         "derecha). Si el consumidor solo recibira entradas finitas, exporta con "
+                         "--finite-inputs-only. No se ha escrito ningun fichero." % nan_unsafe)
+    if nan_unsafe:
+        print("AVISO: %d divisiones con tratamiento de NaN distinto. El consumidor debe garantizar "
+              "entradas finitas (NaN y +-Inf no son equivalentes)." % nan_unsafe)
     if args.base_score is not None:
         base_margin = args.base_score
     elif objective == OBJ_MULTICLASS:
