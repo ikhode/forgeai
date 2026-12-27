@@ -6,6 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Fixed
+- **`tools/bridge/mt5/gen_fixtures.py`:** `n_classes` de `multiclass_label` sale del modelo (antes 1, lo que habria hecho fallar `NClasses()` en MT5).
 - **`tools/bridge/forgeai_xgboost_bridge.py`:** `binary:logitraw` se exporta como regresion (salida = margen, sin sigmoide). `reg:logistic` se exporta como binario con sigmoide y enlace logit. Los objetivos cuya prediccion no puede representar el consumidor MQL5 (`binary:hinge`, `count:poisson`, `reg:gamma`, `reg:tweedie`, `survival:cox`, `survival:aft`, `reg:quantileerror`, y cualquier objetivo desconocido) se rechazan con un error y no se escribe ningun fichero.
 - **LightGBM:** el objetivo `binary` se exportaba como regresion; ahora es binario con sigmoide. El margen inicial de LightGBM (0) ya es margen y no recibe enlace.
 - **`base_score` fuera de (0, 1)** en objetivos logisticos se rechaza en lugar de recortarse en silencio.
@@ -17,7 +18,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - `tools/bridge/test_xgboost_bridge.py`: 31 pruebas, incluidas LightGBM regresion, binario y multiclase; rutas `.ubj`; base vectorial en `multi:softprob`; fronteras de split; rechazos sin salida y sin sobrescritura.
 - `.github/workflows/forgeai-ci.yml`: job `bridge-python` (Python 3.10 y 3.13) con dependencias fijadas en `tools/bridge/requirements-py{310,313}.txt`. Sin cambios en los jobs ni disparadores existentes. Pendiente de ejecucion en GitHub Actions.
-- `tools/bridge/mt5/` (**pendiente de ejecucion en MT5**): generador reproducible de fixtures (`gen_fixtures.py`, 12 casos, XGBoost 3.5.0 y LightGBM 4.7.0), script MQL5 `ForgeAI_BridgeEquivalence.mq5` que usa `CGBDTModel::LoadText` y `AuditHarness.mqh`, y verificador del informe `check_report.py`. No compilado ni ejecutado; ningun resultado aprobado hasta registrar `AUDIT SUMMARY` en MT5.
+- `tools/bridge/mt5/` (**pendiente de ejecucion en MT5**): generador reproducible de fixtures (`gen_fixtures.py`, 12 casos de equivalencia y 2 negativos de carga, XGBoost 3.5.0 y LightGBM 4.7.0), script MQL5 `ForgeAI_BridgeEquivalence.mq5` que usa `CGBDTModel::LoadText` y `AuditHarness.mqh` con informe v2 (checks, metodos, peor caso), verificador `check_report.py` con copia verificable por SHA-256, y pruebas `test_check_report.py` (45 pruebas en Python). No compilado ni ejecutado; ningun resultado aprobado hasta registrar `AUDIT SUMMARY` y el informe en MT5.
+- Defectos de produccion documentados, no corregidos: `PredictRaw` en multiclase suma solo la ronda 0; entradas no finitas; longitud de `x` no validada; `LoadText` acepta cabeceras incompletas (ver `tools/bridge/mt5/README.md`).
 
 ## [0.9.0-rc1] — 2026-12-10
 

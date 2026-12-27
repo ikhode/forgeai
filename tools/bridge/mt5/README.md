@@ -1,130 +1,231 @@
 # Equivalencia MQL5 del puente XGBoost / LightGBM
 
-Arnés que compara `CGBDTModel::LoadText` + `PredictRaw` / `PredictProba` / `PredictClass`
-(en `models/GradientBoosting.mqh`) con referencias reales de XGBoost y LightGBM.
+Arnés que compara `CGBDTModel::LoadText` y `PredictRaw` / `PredictProba` / `PredictClass`
+(`models/GradientBoosting.mqh`) con referencias reales de XGBoost 3.5.0 y LightGBM 4.7.0.
 
-> **Estado: PENDIENTE DE EJECUCIÓN.** Estos ficheros se han preparado en local. El script
-> MQL5 **no está compilado ni ejecutado** (no hay MetaEditor ni MetaTrader 5 en este entorno).
-> Ningún resultado de este directorio cuenta como prueba aprobada hasta que `AUDIT SUMMARY`
-> de MT5 y el informe `ForgeAI_Bridge_Report.txt` se hayan generado y verificado.
+> **Estado: NO COMPILADO y NO EJECUTADO en MetaEditor / MetaTrader 5.** En este entorno no
+> hay MetaEditor ni MT5. Todo lo marcado como MT5 en la tabla de estado está pendiente.
+> Ningún resultado de este directorio cuenta como aprobado hasta que `AUDIT SUMMARY` y
+> `ForgeAI_Bridge_Report.txt` se generen en MT5 y `check_report.py` los apruebe.
+
+## Estado de la verificación
+
+| Categoría | Qué cubre | Resultado |
+|---|---|---|
+| Inspección estática | Firmas del consumidor y de `AuditHarness.mqh`, includes, llaves y paréntesis, llamadas sin definir, coherencia harness/verificador (`test_check_report.py`) | Hecho. No es una compilación. |
+| Ejecutado y aprobado en Python | Exportador frente a XGBoost/LightGBM (31 tests, 3.10 y 3.13); autocomprobación de 14 casos; verificador y contrato de fixtures (45 tests) | Aprobado en local |
+| Ejecutado y aprobado en MetaTrader 5 | Compilación, carga real con `LoadText`, predicciones del consumidor | **Pendiente** |
+| Pendiente de validación | Ver sección «Limitaciones» y «Defectos de producción» | Pendiente |
 
 ## Contenido
 
 | Fichero | Función |
 |---|---|
 | `gen_fixtures.py` | Entrena modelos reales con semilla fija, exporta con el puente y escribe entradas y referencias. |
-| `fixtures/` | Salida generada y versionada: modelos nativos, `.fgb.txt`, `.in.csv`, `.exp.csv`, `cases.txt`, `manifest.json`, `SHA256SUMS.txt`. |
-| `ForgeAI_BridgeEquivalence.mq5` | Script MQL5: carga cada `.fgb.txt`, evalúa fila a fila y compara con la referencia. |
-| `check_report.py` | Verifica el informe `ForgeAI_Bridge_Report.txt`. Un caso ausente o no aprobado es fallo. |
+| `fixtures/` | Conjunto versionado (3.13, xgboost 3.5.0): ficheros nativos, `.fgb.txt`, `.in.csv`, `.exp.csv`, `cases.txt`, `manifest.json`, `SHA256SUMS.txt`, `.gitattributes`. |
+| `ForgeAI_BridgeEquivalence.mq5` | Script MQL5: carga cada modelo, evalúa fila a fila, compara y escribe el informe. |
+| `check_report.py` | Verifica el informe y, con `--copied`, los SHA-256 de la copia en MT5. |
+| `test_check_report.py` | Pruebas negativas del verificador, contrato de fixtures y coherencia estática con el `.mq5`. |
+| `compare_fixtures.py` | Comparación usada por el job `bridge-python`. |
 
-## Qué se valida y qué no
+## Matriz de los 14 casos
 
-| Caso (`cases.txt`) | Tipo | Comparación | Notas |
-|---|---|---|---|
-| `xgb_reg_squared_json`, `xgb_reg_squared_ubj` | regresión | margen = predicción | ruta `.json` y `.ubj` |
-| `xgb_reg_boundaries` | regresión | margen = predicción | filas en fronteras de split |
-| `xgb_binary_logistic`, `xgb_binary_boundaries` | binario | probabilidad y margen; clase | |
-| `xgb_softprob`, `xgb_softprob_boundaries` | multiclase | probabilidades y clase | **Las probabilidades no se declaran equivalentes hasta ejecutarlo en MT5.** |
-| `xgb_softmax_labels` | multiclase | **solo etiquetas** | `multi:softmax` no declara probabilidades. |
-| `lgb_regression`, `lgb_regression_boundaries` | regresión | predicción | |
-| `lgb_binary` | binario | probabilidad y margen; clase | |
-| `lgb_multiclass` | multiclase | probabilidades y clase | igual que `xgb_softprob` respecto a probabilidades |
+Llamadas a métodos del consumidor y comparaciones **verificadas por el script** (en MT5 quedan pendientes).
+Los checks son el número exacto que el verificador exige para cada caso.
 
-Tolerancia: error absoluto `<= 1e-5` (`InpTolerance`). Las etiquetas y clases deben coincidir exactamente.
+| Caso | Tipo | LoadText | NFeatures/NClasses | PredictRaw | PredictProba | PredictClass | Filas | Checks |
+|---|---|---|---|---|---|---|---|---|
+| `xgb_reg_squared_json` | regression | sí | sí | margen = XGB `output_margin` | = PredictRaw, valor = XGB | no | 300 | 600 |
+| `xgb_reg_squared_ubj` | regression | sí (`.ubj`) | sí | igual | igual | no | 300 | 600 |
+| `xgb_reg_boundaries` | regression | sí | sí | igual | igual | no | 405 | 810 |
+| `lgb_regression` | regression | sí | sí | igual | igual | no | 300 | 600 |
+| `lgb_regression_boundaries` | regression | sí | sí | igual | igual | no | 405 | 810 |
+| `xgb_binary_logistic` | binary | sí | sí | margen | probabilidad sigmoide | sí, umbral 0.5 | 300 | 900 |
+| `xgb_binary_boundaries` | binary | sí | sí | margen | probabilidad | sí | 402 | 1206 |
+| `lgb_binary` | binary | sí | sí | margen | probabilidad | sí | 300 | 900 |
+| `xgb_softprob` | multiclass_prob | sí | sí | **no invocado** (ver D1) | K=3 probabilidades, orden de clases | sí, argmax | 300 | 1200 |
+| `xgb_softprob_boundaries` | multiclass_prob | sí | sí | **no invocado** | K=3 probabilidades | sí | 576 | 2304 |
+| `lgb_multiclass` | multiclass_prob | sí | sí | **no invocado** | K=3 probabilidades | sí | 300 | 1200 |
+| `xgb_softmax_labels` | multiclass_label | sí | sí | no | **no comparado** (solo etiquetas) | sí, etiqueta | 300 | 300 |
+| `neg_load_truncated` | load_reject | sí, debe **fallar** | — | — | — | — | 0 | 1 |
+| `neg_load_ntrees` | load_reject | sí, debe **fallar** | — | — | — | — | 0 | 1 |
 
-## Contrato de entradas (obligatorio)
+Total de checks esperados: **11 432**. Tolerancia: error absoluto ≤ `1e-5`. Las clases y etiquetas
+deben coincidir exactamente.
 
-1. **Entradas finitas.** Ningún valor puede ser NaN ni ±Inf. El consumidor manda NaN e ±Inf a la rama
-   derecha; XGBoost manda NaN por la rama `default` (`default_left`) y `-Inf` a la izquierda.
-   Por eso el exportador rechaza modelos con `default_left` salvo `--finite-inputs-only`, y LightGBM
-   se exporta con esa misma opción porque sus modelos sin NaN de entrenamiento convierten NaN en 0.
-   El arnés solo genera entradas finitas y el script MQL5 rechaza filas que no lo sean.
-2. **Longitud exacta.** `ArraySize(x) == NFeatures()`. `TreePredictAbs` devuelve `0.0` en silencio si
-   el índice de feature es mayor que el tamaño del array, así que una longitud incorrecta no falla: da
-   una predicción falsa. El script verifica `NFeatures()` y `NClasses()` antes de evaluar y pasa siempre
-   un array de longitud `n_features`.
-3. **Precisión de entrada en XGBoost.** XGBoost compara en float32. Las entradas de los casos XGBoost
-   son valores float32 exactos, escritos como decimal de 17 cifras. Los casos LightGBM usan double.
-4. **Fronteras.** Las filas de frontera usan el umbral exacto y sus dos vecinos inmediatos
-   (`nextafter`). La regla del consumidor es `x <= threshold` a la izquierda.
+Cobertura **ausente** en el arnés (no se afirma nada sobre ellas):
+- `PredictRaw` en multiclase (defecto D1 abajo; no se puede comprobar sin margen de referencia).
+- Probabilidades del overload `PredictProba(x)` de un solo valor en multiclase.
+- `PredictClass` en regresión.
+- Overloads `vector`, `PredictBatch`.
+- Base vectorial por clase en MT5 (solo cubierta en Python).
+- Empates exactos en el umbral 0.5 del binario.
+- Filas con NaN o ±Inf (fuera de contrato, ver abajo).
+- Longitud de `x` distinta de `NFeatures()` (el consumidor no la detecta).
 
-## Generar los fixtures
+## Contrato de entradas
 
-Desde la raíz del repositorio, con xgboost 3.5.0, lightgbm 4.7.0 y numpy (ver «Versiones y fixtures» abajo):
+1. **Entradas finitas.** NaN e ±Inf no están cubiertos. El consumidor envía NaN e ±Inf a la rama
+   derecha; XGBoost envía NaN por la rama `default` y no acepta `-Inf` en `DMatrix`. El exportador
+   rechaza modelos con `default_left` salvo `--finite-inputs-only`.
+2. **Longitud exacta.** `x[]` tiene exactamente `NFeatures()` elementos. `TreePredictAbs` devuelve
+   `0.0` en silencio si `f >= ArraySize(x)`, así que una longitud incorrecta no falla. El script
+   pasa siempre `n_features` elementos y comprueba `NFeatures()` y `NClasses()` antes de evaluar.
+3. **Precisión.** Las entradas de XGBoost son valores float32 exactos escritos con 17 cifras. El
+   script comprueba con `IsNumericToken` que cada token sea numérico y con `StringToDouble` contra
+   literales conocidos (`ParserSelfCheck`).
+4. **Fronteras.** Filas con el umbral exacto y sus vecinos `nextafter`. Regla del consumidor:
+   `x <= threshold` va a la izquierda.
 
-```bash
-python tools/bridge/mt5/gen_fixtures.py
-sha256sum -c tools/bridge/mt5/fixtures/SHA256SUMS.txt   # comprueba la integridad
-```
+## Casos negativos
 
-El generador comprueba cada caso con el evaluador de referencia de Python antes de escribir.
-Es una autocomprobación del exportador, no una prueba del consumidor MQL5. Dos ejecuciones
-producen ficheros idénticos (verificado en local con xgboost 3.5.0 y lightgbm 4.7.0).
+`neg_load_truncated` (falta el último nodo) y `neg_load_ntrees` (`n_trees` declarado 9 con 5 árboles)
+se derivan de un export real. El generador comprueba que son estructuralmente inválidos antes de
+escribirlos. `LoadText` debe devolver `false` en ambos; si acepta alguno, el caso es `REJECT_FAIL`.
 
-**Versiones y fixtures.** El conjunto versionado en `fixtures/` se genera con **Python 3.13,
-xgboost 3.5.0, lightgbm 4.7.0**. Los casos LightGBM salen idénticos con Python 3.10. Los casos
-XGBoost no: con **xgboost 3.2.0** (la última versión instalable en Python 3.10, porque 3.5.0 exige
-3.12 o superior) el entrenamiento produce otros modelos, por ejemplo 570 frente a 576 filas de
-frontera en `xgb_softprob_boundaries`. Por eso:
+## Versiones y fixtures
 
-- La prueba en MT5 usa **solo** el conjunto versionado (3.5.0). No mezcle fixtures de versiones distintas.
-- En Python 3.10 la suite unitaria y el generador se ejecutan, pero generan en un directorio
-  temporal (`--out`) y no sustituyen a `fixtures/`.
-- La semántica de XGBoost se verificó de forma empírica contra 3.5.0. La suite de 3.2.0 pasa,
-  pero no se ha ejecutado un oraculo de semántica sobre 3.2.0.
+El conjunto versionado se genera con **Python 3.13, xgboost 3.5.0, lightgbm 4.7.0, numpy 2.5.5**.
+Los casos LightGBM salen idénticos con Python 3.10. Los casos XGBoost no: con xgboost 3.2.0
+(la última instalable en 3.10) hay otros modelos, p. ej. 570 frente a 576 filas de frontera en
+`xgb_softprob_boundaries`. Por eso la prueba en MT5 usa **solo** el conjunto de 3.5.0.
 
-## Copiar a MetaTrader 5
-
-1. Copie el contenido de `tools/bridge/mt5/fixtures/` a `MQL5\Files\forgeai_bridge\`.
-   `LoadText` abre los ficheros relativos a `MQL5\Files`, y el script lee `cases.txt` de esa carpeta.
-2. Compruebe la copia: `certutil -hashfile` por fichero, o compare con `SHA256SUMS.txt`.
-3. El script debe compilarse desde su ubicación en el repositorio, porque incluye por ruta relativa
-   `../../../Scripts/ForgeAI_Audit/AuditHarness.mqh` y `<ForgeAI/ForgeAI.mqh>`. Ese layout es el mismo
-   que usan las suites de auditoría existentes.
-   **Pendiente:** confirmar que MetaEditor resuelve la ruta relativa con `..`. Si no lo hace, copie
-   `AuditHarness.mqh` junto al script y cambie la línea de `#include` (no se ha probado).
-
-## Ejecutar
-
-1. Compile `ForgeAI_BridgeEquivalence.mq5` con MetaEditor (0 errores, 0 advertencias) y ejecútelo como
-   script en un gráfico con `InpFixtureDir = forgeai_bridge`.
-2. Salidas en `MQL5\Files`:
-   - `ForgeAI_Audit_Log.txt`: líneas `PASS`/`FAIL` por caso y `AUDIT SUMMARY [BRIDGE_EQUIVALENCE]`.
-   - `ForgeAI_Bridge_Report.txt`: una línea por caso con error máximo, fallos y estado.
-   - `ForgeAI_Audit_Matrix.txt`: `AUDIT SUMMARY` añadido, igual que el resto de suites.
-3. Copie el informe a este directorio, por ejemplo `tools/bridge/mt5/results/`, y verifíquelo:
+## Generar y verificar los fixtures (Python)
 
 ```bash
-python tools/bridge/mt5/check_report.py tools/bridge/mt5/results/ForgeAI_Bridge_Report.txt
+python tools/bridge/mt5/gen_fixtures.py --out "$TMP/f"
+python tools/bridge/mt5/compare_fixtures.py --generated "$TMP/f" --mode strict   # 3.13
+python -m unittest discover -s tools/bridge/mt5 -p "test_check_report.py" -v
 ```
 
-Un resultado aprobado requiere las dos cosas: `check_report.py` aprobado **y** `AUDIT SUMMARY` con
-`failed=0`. Si falta cualquier caso en el informe, el verificador lo marca como fallo.
+## Instrucciones para Windows (MetaEditor y MetaTrader 5)
+
+Pendientes de ejecución. Siga estos pasos en una instalación de MT5 dedicada.
+
+**1. Estructura de carpetas.** `<DATA>` es la carpeta de datos del terminal
+(en MT5: Archivo > Abrir carpeta de datos).
+
+```
+<DATA>\MQL5\Include\ForgeAI\                  ← checkout del repositorio (ForgeAI.mqh, models\, Scripts\, tools\)
+<DATA>\MQL5\Files\forgeai_bridge\             ← copia de tools\bridge\mt5\fixtures\*
+<DATA>\MQL5\Scripts\ForgeAI_Bridge\           ← ForgeAI_BridgeEquivalence.ex5 compilado
+```
+
+El checkout debe estar en `MQL5\Include\ForgeAI` porque el script incluye `<ForgeAI/ForgeAI.mqh>`
+y `..\..\..\Scripts\ForgeAI_Audit\AuditHarness.mqh` relativo a su propio fichero.
+
+**2. Copiar los fixtures sin alterar los bytes.**
+
+```bat
+robocopy "<REPO>\tools\bridge\mt5\fixtures" "<DATA>\MQL5\Files\forgeai_bridge" /E
+```
+
+**3. Compilar** (desde la copia dentro de `Include\ForgeAI`, para que la ruta relativa resuelva):
+
+```bat
+"C:\Program Files\MetaTrader 5\metaeditor64.exe" /compile:"<DATA>\MQL5\Include\ForgeAI\tools\bridge\mt5\ForgeAI_BridgeEquivalence.mq5" /log
+```
+
+Abra el `.log` junto al `.mq5`. Debe decir `0 errors, 0 warnings`. Si la ruta relativa `..` no
+resuelve, este es el primer punto a corregir: copie `AuditHarness.mqh` junto al script y cambie
+solo la línea `#include` (no probado). Copie el `.ex5` a `<DATA>\MQL5\Scripts\ForgeAI_Bridge\`.
+
+**4. Ejecutar.** Dos opciones:
+
+- Manual: en el Navegador, `Scripts > ForgeAI_Bridge > ForgeAI_BridgeEquivalence`, arrástrelo a
+  cualquier gráfico. Deje `InpFixtureDir = forgeai_bridge` e `InpTolerance = 1e-5`.
+- Automatizada, con el terminal cerrado (MT5 es de instancia única):
+
+```ini
+[Common]
+Login=
+[StartUp]
+Symbol=EURUSD
+Period=H1
+Script=ForgeAI_Bridge\ForgeAI_BridgeEquivalence
+```
+
+```bat
+"C:\Program Files\MetaTrader 5\terminal64.exe" /config:"%TEMP%\forgeai_bridge.ini"
+```
+
+**5. Salidas** en `<DATA>\MQL5\Files\`:
+- `ForgeAI_Bridge_Report.txt`: un registro por caso.
+- `ForgeAI_Audit_Log.txt`: `PASS`/`FAIL` por comprobación y `AUDIT SUMMARY [BRIDGE_EQUIVALENCE]`.
+- `ForgeAI_Audit_Matrix.txt`: línea acumulada, como el resto de suites.
+
+**6. Verificar.** Copie el informe a `tools\bridge\mt5\results\` (no lo versione sin autorización) y ejecute:
+
+```bat
+python tools\bridge\mt5\check_report.py tools\bridge\mt5\results\ForgeAI_Bridge_Report.txt --copied "<DATA>\MQL5\Files\forgeai_bridge"
+```
+
+Se aprueba solo si el verificador sale con código 0 **y** el log muestra
+`AUDIT SUMMARY [BRIDGE_EQUIVALENCE] ... failed=0`. El informe incluye `terminal_build`; regístrelo
+con el resultado.
+
+## Formato del informe (`forgeai-bridge-equivalence/2`)
+
+```
+# forgeai-bridge-equivalence/2
+# tolerance=0.0000100000
+# terminal_build=<n>
+case|kind|methods|rows|checks|max_abs_err|worst_row|worst_col|expected|observed|mismatches|status|detail
+<un registro por caso, 13 campos>
+END|cases=14|pass=P|fail=F|malformed=0
+```
+
+Estados: `PASS`, `PASS_LABELS`, `REJECT_OK` (aprobados); `FAIL`, `FAIL_LABELS`, `LOAD_FAIL`,
+`DIM_FAIL`, `INPUT_FAIL`, `REF_FAIL`, `CHECKS_FAIL`, `REJECT_FAIL`, `UNKNOWN_KIND` (no aprobados).
+El verificador rechaza informes con casos ausentes, duplicados, desconocidos o malformados, con
+`END` ausente o incoherente, con checks distintos de los esperados, y con copias que no coinciden
+en SHA-256.
+
+## Limitaciones
+
+- No compilado ni ejecutado en MetaEditor/MT5 (ver tabla de estado).
+- `StringToDouble`, la lectura de líneas con `FileReadString` y la resolución de `..` en includes
+  no están validados en MT5. El `ParserSelfCheck` cubre parte de la precisión, no todo el formato.
+- El verificador comprueba el contenido del informe. No prueba que el consumidor MQL5 sea correcto.
+- El conjunto versionado es de XGBoost 3.5.0; no hay oráculo de semántica de 3.2.0 para la pata 3.10.
+- La semántica de `survival:*` (enlace log) no tiene oráculo verificado de extremo a extremo y queda fuera.
+
+## Defectos de producción detectados (no corregidos)
+
+Estos defectos están en `models/GradientBoosting.mqh`. **No se ha modificado ese fichero.** Su
+corrección requiere autorización expresa; la propuesta está en cada entrada.
+
+**D1. `PredictRaw` en multiclase suma solo el árbol 0.** `PredictRaw` devuelve
+`base + lr * TreePredictAbs(0, x)`, es decir, solo la ronda 0 de la clase 0. El margen de la clase 0
+debería sumar todas las rondas `r*K+0`. Reproducción en Python, con la misma fórmula del código:
+con `xgb_softprob` (K=3, 5 rondas), la suma de todas las rondas coincide con el margen de XGBoost
+`output_margin` a 1e-7; la suma de la ronda 0 se aleja hasta 1.149 en las 300 filas.
+Propuesta: sumar `lr * TreePredictAbs(r*K, x)` para `r < m_n_rounds`, y añadir a este arnés una
+columna de margen de clase 0 en el fixture multiclase para comprobarlo en MT5.
+
+**D2. Entradas no finitas.** `TreePredictAbs` manda `-Inf` a la derecha (`MathIsValidNumber(-Inf)`
+es falso). XGBoost no acepta `-Inf` como entrada. Fuera de contrato, pero es un comportamiento
+indefinido frente al oráculo. Propuesta: rechazar entradas no finitas en `PredictRaw` o documentar el
+contrato en la cabecera del consumidor.
+
+**D3. Longitud de `x` no validada.** `f < ArraySize(x) ? x[f] : 0.0` convierte una entrada corta en
+ceros sin error. Propuesta: comprobar `ArraySize(x) == m_n_features` en `PredictRaw` y devolver un
+error explícito o `NaN` con `m_last_error`.
+
+**D4. `LoadText` acepta cabeceras incompletas.** Si falta `objective`, el modelo se carga como
+regresión; las claves desconocidas se ignoran; `n_trees` no se valida contra `n_classes`; y si
+`n_rounds*K < n_trees` los árboles sobrantes se ignoran en silencio. Propuesta: exigir `objective`,
+`n_features`, `n_trees` y `n_classes` para multiclase, y validar `n_trees % K == 0`.
 
 ## Integración en CI (job `bridge-python`)
 
-El job de `.github/workflows/forgeai-ci.yml` ejecuta solo Python, sin MetaTrader 5. Usa
-`requirements-py310.txt` y `requirements-py313.txt` en `tools/bridge/`:
+Solo Python, sin MT5. Usa `requirements-py310.txt` y `requirements-py313.txt` en `tools/bridge/`:
 
 | Pata | Dependencias | Comprobación |
 |---|---|---|
-| 3.13 | xgboost 3.5.0, lightgbm 4.7.0, numpy 2.5.5 | `compare_fixtures.py --mode strict`: mismo inventario de ficheros y mismo SHA-256 que `fixtures/`. |
-| 3.10 | xgboost 3.2.0, lightgbm 4.7.0, numpy 2.2.6 | `compare_fixtures.py --mode cases-only`: mismos nombres de caso y autocomprobación del exportador dentro de tolerancia. No exige identidad de ficheros. |
+| 3.13 | xgboost 3.5.0, lightgbm 4.7.0, numpy 2.5.5 | `compare_fixtures.py --mode strict`: inventario y SHA-256 idénticos a `fixtures/`. |
+| 3.10 | xgboost 3.2.0, lightgbm 4.7.0, numpy 2.2.6 | `compare_fixtures.py --mode cases-only`: mismos casos y autocomprobación dentro de tolerancia. |
 
-Ambas patas ejecutan la suite `test_xgboost_bridge.py` y regeneran los fixtures en un directorio
-temporal. El job **no** ejecuta el script MQL5 ni sustituye la prueba en MetaTrader 5.
-
-## Estado actual
-
-| Paso | Estado |
-|---|---|
-| Generar fixtures y reproducibilidad (Python 3.13, xgboost 3.5.0, lightgbm 4.7.0) | Hecho en local |
-| Autocomprobación del exportador frente a referencias reales (12 casos) | Hecho en local, error máximo 4.97e-07 |
-| Verificador del informe (`check_report.py`) | Probado con informes sintéticos: detecta caso ausente y error alto. **No es un resultado de MT5.** |
-| Compilar `ForgeAI_BridgeEquivalence.mq5` | **Pendiente** (sin MetaEditor) |
-| Ejecutar en MetaTrader 5 y generar `AUDIT SUMMARY` | **Pendiente** |
-| Confirmar equivalencia de probabilidades multiclase | **Pendiente** (sin ejecución en MT5) |
-| Pruebas nativas de MQL5 con enlace de consumidor y resultado en `results/` | **Pendiente** |
-| Job `bridge-python` en GitHub Actions | **Pendiente**: solo ejecutado en local con venvs limpios |
-
-No se ha modificado `models/GradientBoosting.mqh` ni ninguna fuente productiva.
+Ambas patas ejecutan `test_xgboost_bridge.py` y regeneran los fixtures en un directorio temporal.
+El job **no** ejecuta el script MQL5 ni `test_check_report.py`; añadir esas pruebas al job sería un
+cambio que requiere autorización. El job no se ha ejecutado en GitHub Actions.
