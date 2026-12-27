@@ -9,9 +9,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`tools/bridge/forgeai_xgboost_bridge.py`:** `binary:logitraw` se exporta como regresion (salida = margen, sin sigmoide). `reg:logistic` se exporta como binario con sigmoide y enlace logit. Los objetivos cuya prediccion no puede representar el consumidor MQL5 (`binary:hinge`, `count:poisson`, `reg:gamma`, `reg:tweedie`, `survival:cox`, `survival:aft`, `reg:quantileerror`, y cualquier objetivo desconocido) se rechazan con un error y no se escribe ningun fichero.
 - **LightGBM:** el objetivo `binary` se exportaba como regresion; ahora es binario con sigmoide. El margen inicial de LightGBM (0) ya es margen y no recibe enlace.
 - **`base_score` fuera de (0, 1)** en objetivos logisticos se rechaza en lugar de recortarse en silencio.
+- **Valores no finitos:** `num()` y `shift_left()` rechazan NaN e ±Inf en lugar de escribir `0.0`.
+- **Enrutado NaN por defecto:** los modelos con `default_left` (XGBoost), `missing==yes` (dump) o LightGBM sin `missing_type NaN` se rechazan sin escribir salida. Solo se exportan con `--finite-inputs-only`, que documenta que las entradas deben ser finitas.
+- **LightGBM:** `binary` solo acepta `sigmoid:1` y `multiclass` solo `num_class:*`; otras transformaciones se rechazan.
+- **Escritura atomica:** la salida se escribe en `<out>.tmp` y se reemplaza con `os.replace`. Un rechazo no deja ficheros parciales ni sobrescribe el existente.
 
 ### Added
-- `tools/bridge/test_xgboost_bridge.py`: pruebas de equivalencia numerica del exportador contra XGBoost real (y LightGBM si esta instalado). No cubren el consumidor MQL5.
+- `tools/bridge/test_xgboost_bridge.py`: 31 pruebas, incluidas LightGBM regresion, binario y multiclase; rutas `.ubj`; base vectorial en `multi:softprob`; fronteras de split; rechazos sin salida y sin sobrescritura.
+- `tools/bridge/mt5/` (**pendiente de ejecucion en MT5**): generador reproducible de fixtures (`gen_fixtures.py`, 12 casos, XGBoost 3.5.0 y LightGBM 4.7.0), script MQL5 `ForgeAI_BridgeEquivalence.mq5` que usa `CGBDTModel::LoadText` y `AuditHarness.mqh`, y verificador del informe `check_report.py`. No compilado ni ejecutado; ningun resultado aprobado hasta registrar `AUDIT SUMMARY` en MT5.
 
 ## [0.9.0-rc1] — 2026-12-10
 
