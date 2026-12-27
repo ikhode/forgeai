@@ -15,8 +15,8 @@ Arnés que compara `CGBDTModel::LoadText` y `PredictRaw` / `PredictProba` / `Pre
 | Inspección estática | Firmas del consumidor y de `AuditHarness.mqh`, includes, llaves y paréntesis, llamadas sin definir, coherencia harness/verificador (`test_check_report.py`) | Hecho |
 | Ejecutado y aprobado en Python | Exportador frente a XGBoost/LightGBM (31 tests, 3.10 y 3.13); autocomprobación de 14 casos; verificador y contrato de fixtures (48 tests, 3.10 y 3.13); oráculo del margen multiclase con modelos originales (`test_multiclass_margin.py`, 7 tests, 3.10 y 3.13) | Aprobado en local |
 | Corrección de producción D1 | `PredictRaw` multiclase suma todas las rondas (`models/GradientBoosting.mqh`) | Corregido en código; **verificado en MT5 build 6410** |
-| Ejecutado y aprobado en MetaTrader 5 | Compilación (`0 errors, 0 warnings`), carga real con `LoadText`, predicciones del consumidor (14 casos, 12,608 checks) | **Aprobado en MT5 build 6410** |
-| Pendiente de validación | Limitaciones conocidas fuera de contrato (D2, D3, D4) | Documentadas |
+| Ejecutado y aprobado en MetaTrader 5 | Ejecución del script, carga real con `LoadText`, predicciones del consumidor (14 casos, 12,608 checks, `AUDIT SUMMARY passed=89 failed=0 warnings=0`). El log de compilación de MetaEditor no está adjunto | **Aprobado en MT5 build 6410** |
+| Limitaciones fuera de contrato | D2, D3 y D4 (ver sección de defectos) | Documentadas, no implementadas |
 
 ## Contenido
 
@@ -32,7 +32,7 @@ Arnés que compara `CGBDTModel::LoadText` y `PredictRaw` / `PredictProba` / `Pre
 
 ## Matriz de los 14 casos (12 predictivos y 2 negativos de carga)
 
-Llamadas a métodos del consumidor y comparaciones **verificadas por el script** (en MT5 quedan pendientes).
+Llamadas a métodos del consumidor y comparaciones **verificadas por el script** y ejecutadas en MT5 build 6410.
 Los checks son el número exacto que el verificador exige para cada caso.
 
 | Caso | Tipo | LoadText | NFeatures/NClasses | PredictRaw | PredictProba | PredictClass | Filas | Checks |
@@ -57,7 +57,7 @@ deben coincidir exactamente.
 
 Cobertura **ausente** en el arnés (no se afirma nada sobre ellas):
 - `PredictRaw` en multiclase: ahora cubierto por la columna de margen de los tres casos `multiclass_prob`
-  (referencia del modelo original). Pendiente de ejecución en MT5.
+  (referencia del modelo original). Verificada en MT5 build 6410.
 - Probabilidades del overload `PredictProba(x)` de un solo valor en multiclase.
 - `PredictClass` en regresión.
 - Overloads `vector`, `PredictBatch`.
@@ -104,7 +104,7 @@ python -m unittest discover -s tools/bridge/mt5 -p "test_multiclass_margin.py" -
 
 ## Instrucciones para Windows (MetaEditor y MetaTrader 5)
 
-Pendientes de ejecución. Siga estos pasos en una instalación de MT5 dedicada.
+Procedimiento de ejecución (ya ejecutado una vez en MT5 build 6410). Siga estos pasos en una instalación de MT5 dedicada.
 
 **1. Estructura de carpetas.** `<DATA>` es la carpeta de datos del terminal
 (en MT5: Archivo > Abrir carpeta de datos).
@@ -187,9 +187,10 @@ en SHA-256.
 
 ## Limitaciones
 
-- No compilado ni ejecutado en MetaEditor/MT5 (ver tabla de estado).
-- `StringToDouble`, la lectura de líneas con `FileReadString` y la resolución de `..` en includes
-  no están validados en MT5. El `ParserSelfCheck` cubre parte de la precisión, no todo el formato.
+- El script se ejecutó en MT5 build 6410 con 14/14 casos aprobados (ver tabla de estado). El log de
+  compilación de MetaEditor no está incluido en la evidencia; el resultado de compilación no se afirma.
+- `ParserSelfCheck` (`StringToDouble` frente a literales) aprobado en MT5 build 6410. La cobertura
+  de formato es parcial: no cubre todos los casos posibles de `FileReadString`.
 - El verificador comprueba el contenido del informe. No prueba que el consumidor MQL5 sea correcto.
 - El conjunto versionado es de XGBoost 3.5.0; no hay oráculo de semántica de 3.2.0 para la pata 3.10.
 - La semántica de `survival:*` (enlace log) no tiene oráculo verificado de extremo a extremo y queda fuera.
@@ -205,7 +206,7 @@ La corrección suma `lr * TreePredictAbs(r*K, x)` para `r < m_n_rounds` y `r*K <
 la rama multiclase. Referencia: con `xgb_softprob` (K=3, 5 rondas), la suma de todas las rondas coincide
 con `output_margin[:,0]` de XGBoost a 1e-7, y la suma de la ronda 0 se aleja hasta 1.149.
 Comprobación: columna K de `*.exp.csv` frente a los modelos originales (`test_multiclass_margin.py`,
-Python, no MQL5) y `ForgeAI_BridgeEquivalence.mq5` en MT5 (pendiente). La prueba que distingue la fórmula
+Python, no MQL5) y `ForgeAI_BridgeEquivalence.mq5` en MT5 build 6410 (verificado). La prueba que distingue la fórmula
 antigua es `OldRoundZeroFormulaIsDetected`. Riesgo: ninguno conocido en el código de producción; ningún
 llamador depende de los valores multiclase de `PredictRaw` (`PredictBatch` y `RefitLeaves` no lo usan).
 API: sin cambio de firma. Comportamiento: cambia solo el valor devuelto por `PredictRaw` en multiclase.
