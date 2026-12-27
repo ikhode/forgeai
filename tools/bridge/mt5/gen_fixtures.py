@@ -126,13 +126,18 @@ def _expected(family, kind, booster, X_eval):
             cols = [booster.predict(dm, output_margin=True)]
         elif kind == "binary":
             cols = [booster.predict(dm), booster.predict(dm, output_margin=True)]
-        else:  # multiclass_prob (softprob) o multiclass_label (softmax)
+        elif kind == "multiclass_prob":
+            # K probabilidades + margen de la clase 0 (todas las rondas) del modelo original
+            cols = [booster.predict(dm), booster.predict(dm, output_margin=True)[:, :1]]
+        else:  # multiclass_label (softmax): solo etiqueta
             cols = [booster.predict(dm)]
     else:
         if kind == "regression":
             cols = [booster.predict(X_eval)]
         elif kind == "binary":
             cols = [booster.predict(X_eval), booster.predict(X_eval, raw_score=True)]
+        elif kind == "multiclass_prob":
+            cols = [booster.predict(X_eval), booster.predict(X_eval, raw_score=True)[:, :1]]
         else:
             cols = [booster.predict(X_eval)]
     return np.hstack([np.asarray(c, dtype=np.float64).reshape(len(X_eval), -1) for c in cols])
@@ -148,7 +153,10 @@ def _reference_columns(kind, pred, margin):
                                 np.asarray(margin, dtype=np.float64).reshape(n)])
     if kind == "multiclass_label":
         return np.asarray(pred).argmax(axis=1).reshape(n, 1).astype(np.float64)
-    return np.asarray(pred, dtype=np.float64).reshape(n, -1)
+    # probabilidades K + margen de la clase 0 del evaluador de referencia (suma todas las rondas)
+    probs = np.asarray(pred, dtype=np.float64).reshape(n, -1)
+    m0 = np.asarray(margin, dtype=np.float64).reshape(n, -1)[:, :1]
+    return np.hstack([probs, m0])
 
 
 def build_case(out, spec, data):

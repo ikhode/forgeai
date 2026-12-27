@@ -187,6 +187,29 @@ class ReportRejection(unittest.TestCase):
                               lambda f: [f[0], f[1], "LoadText;PredictProba"] + f[3:])
         self.assertTrue(_has(_verify(text), "metodos"))
 
+    def test_multiclass_report_without_predictraw_is_rejected(self):
+        # Informe antiguo: sin PredictRaw ni comparacion de margen.
+        old_methods = "LoadText;NFeatures;NClasses;PredictProba(x,out);PredictClass"
+        text = _mutate_record(synthetic_report(), "xgb_softprob",
+                              lambda f: f[:2] + [old_methods] + f[3:])
+        self.assertTrue(_has(_verify(text), "xgb_softprob: metodos"))
+
+    def test_multiclass_report_with_round0_check_count_is_rejected(self):
+        # Recuento antiguo (K+1)*filas: no incluye la comparacion del margen.
+        def fn(f):
+            f[4] = str((3 + 1) * int(f[3]))
+            return f
+        text = _mutate_record(synthetic_report(), "xgb_softprob", fn)
+        problems = _verify(text)
+        self.assertTrue(_has(problems, "xgb_softprob: checks"))
+        self.assertTrue(_has(problems, "PASS con checks"))
+
+    def test_margin_error_above_tolerance_is_rejected(self):
+        # El margen (columna K) se reporta como error maximo; si supera la tolerancia, FALLA.
+        text = _mutate_record(synthetic_report(), "xgb_softprob",
+                              lambda f: f[:5] + ["3.5e-01"] + f[6:])
+        self.assertTrue(_has(_verify(text), "xgb_softprob: error maximo 3.500e-01 > tolerancia"))
+
     def test_wrong_rows_is_rejected(self):
         text = _mutate_record(synthetic_report(), "xgb_reg_boundaries",
                               lambda f: f[:3] + ["300"] + f[4:])
@@ -403,7 +426,7 @@ class HarnessVerifierContract(unittest.TestCase):
     def test_expected_checks_formulas_match_verifier(self):
         self.assertIn("return 2 * rows;", self.src)
         self.assertIn("return 3 * rows;", self.src)
-        self.assertIn("return (long)(K + 1) * rows;", self.src)
+        self.assertIn("return (long)(K + 2) * rows;", self.src)
         self.assertIn('if(kind == "multiclass_label") return rows;', self.src)
         self.assertIn('if(kind == "load_reject")      return 1;', self.src)
         for kind in ("regression", "binary", "multiclass_label", "load_reject"):

@@ -15,8 +15,9 @@
 //|   - Cada comparacion cuenta como check; el numero de checks debe  |
 //|     coincidir con el esperado por el tipo de caso.               |
 //|   - multi:softmax / multiclass_label: solo se comparan etiquetas. |
-//|   - multiclass_prob: probabilidades y etiqueta; no se declara     |
-//|     equivalencia hasta que el informe lo confirme en MT5.         |
+//|   - multiclass_prob: probabilidades, margen clase 0 y etiqueta;   |
+//|     no se declara equivalencia hasta que el informe lo confirme  |
+//|     en MT5.                                                      |
 //+------------------------------------------------------------------+
 #property strict
 #property script_show_inputs
@@ -184,7 +185,7 @@ string MethodsFor(const string kind)
   {
    if(kind == "regression")       return "LoadText;NFeatures;NClasses;PredictRaw;PredictProba";
    if(kind == "binary")           return "LoadText;NFeatures;NClasses;PredictProba;PredictRaw;PredictClass";
-   if(kind == "multiclass_prob")  return "LoadText;NFeatures;NClasses;PredictProba(x,out);PredictClass";
+   if(kind == "multiclass_prob")  return "LoadText;NFeatures;NClasses;PredictProba(x,out);PredictRaw;PredictClass";
    if(kind == "multiclass_label") return "LoadText;NFeatures;NClasses;PredictClass";
    if(kind == "load_reject")      return "LoadText";
    return "none";
@@ -197,7 +198,7 @@ long ExpectedChecks(const string kind, const int rows, const int K)
   {
    if(kind == "regression")       return 2 * rows;
    if(kind == "binary")           return 3 * rows;
-   if(kind == "multiclass_prob")  return (long)(K + 1) * rows;
+   if(kind == "multiclass_prob")  return (long)(K + 2) * rows;
    if(kind == "multiclass_label") return rows;
    if(kind == "load_reject")      return 1;
    return -1;
@@ -210,7 +211,7 @@ int ExpectedCols(const string kind, const int K)
   {
    if(kind == "regression")       return 1;
    if(kind == "binary")           return 2;
-   if(kind == "multiclass_prob")  return K;
+   if(kind == "multiclass_prob")  return K + 1;
    if(kind == "multiclass_label") return 1;
    return -1;
   }
@@ -383,6 +384,8 @@ bool RunCase(const string &p[], const int rep)
             StatsNumeric(s, out[k], E[r * cols + k], r, k);
             if(E[r * cols + k] > E[r * cols + best]) best = k;   // empate -> menor indice
            }
+         // Columna K: margen de clase 0 (suma de todas las rondas, base incluida).
+         StatsNumeric(s, model.PredictRaw(x), E[r * cols + K], r, K);
          StatsClass(s, model.PredictClass(x), best, r);
         }
       else // multiclass_label: multi:softmax, solo etiquetas

@@ -13,7 +13,8 @@ Arnés que compara `CGBDTModel::LoadText` y `PredictRaw` / `PredictProba` / `Pre
 | Categoría | Qué cubre | Resultado |
 |---|---|---|
 | Inspección estática | Firmas del consumidor y de `AuditHarness.mqh`, includes, llaves y paréntesis, llamadas sin definir, coherencia harness/verificador (`test_check_report.py`) | Hecho. No es una compilación. |
-| Ejecutado y aprobado en Python | Exportador frente a XGBoost/LightGBM (31 tests, 3.10 y 3.13); autocomprobación de 14 casos; verificador y contrato de fixtures (45 tests) | Aprobado en local |
+| Ejecutado y aprobado en Python | Exportador frente a XGBoost/LightGBM (31 tests, 3.10 y 3.13); autocomprobación de 14 casos; verificador y contrato de fixtures (48 tests, 3.10 y 3.13); oráculo del margen multiclase con modelos originales (`test_multiclass_margin.py`, 7 tests, 3.10 y 3.13) | Aprobado en local |
+| Corrección de producción D1 | `PredictRaw` multiclase suma todas las rondas (`models/GradientBoosting.mqh`) | Corregido en código; **pendiente de compilar y ejecutar en MT5** |
 | Ejecutado y aprobado en MetaTrader 5 | Compilación, carga real con `LoadText`, predicciones del consumidor | **Pendiente** |
 | Pendiente de validación | Ver sección «Limitaciones» y «Defectos de producción» | Pendiente |
 
@@ -26,9 +27,10 @@ Arnés que compara `CGBDTModel::LoadText` y `PredictRaw` / `PredictProba` / `Pre
 | `ForgeAI_BridgeEquivalence.mq5` | Script MQL5: carga cada modelo, evalúa fila a fila, compara y escribe el informe. |
 | `check_report.py` | Verifica el informe y, con `--copied`, los SHA-256 de la copia en MT5. |
 | `test_check_report.py` | Pruebas negativas del verificador, contrato de fixtures y coherencia estática con el `.mq5`. |
+| `test_multiclass_margin.py` | Oráculo Python de D1: margen de clase 0 frente a los modelos XGBoost/LightGBM originales. **No ejecuta MQL5.** |
 | `compare_fixtures.py` | Comparación usada por el job `bridge-python`. |
 
-## Matriz de los 14 casos
+## Matriz de los 14 casos (12 predictivos y 2 negativos de carga)
 
 Llamadas a métodos del consumidor y comparaciones **verificadas por el script** (en MT5 quedan pendientes).
 Los checks son el número exacto que el verificador exige para cada caso.
@@ -43,18 +45,19 @@ Los checks son el número exacto que el verificador exige para cada caso.
 | `xgb_binary_logistic` | binary | sí | sí | margen | probabilidad sigmoide | sí, umbral 0.5 | 300 | 900 |
 | `xgb_binary_boundaries` | binary | sí | sí | margen | probabilidad | sí | 402 | 1206 |
 | `lgb_binary` | binary | sí | sí | margen | probabilidad | sí | 300 | 900 |
-| `xgb_softprob` | multiclass_prob | sí | sí | **no invocado** (ver D1) | K=3 probabilidades, orden de clases | sí, argmax | 300 | 1200 |
-| `xgb_softprob_boundaries` | multiclass_prob | sí | sí | **no invocado** | K=3 probabilidades | sí | 576 | 2304 |
-| `lgb_multiclass` | multiclass_prob | sí | sí | **no invocado** | K=3 probabilidades | sí | 300 | 1200 |
+| `xgb_softprob` | multiclass_prob | sí | sí | margen clase 0 = XGB `output_margin[:,0]` (todas las rondas, columna K) | K=3 probabilidades, orden de clases | sí, argmax | 300 | 1500 |
+| `xgb_softprob_boundaries` | multiclass_prob | sí | sí | margen clase 0 = XGB `output_margin[:,0]` | K=3 probabilidades | sí | 576 | 2880 |
+| `lgb_multiclass` | multiclass_prob | sí | sí | margen clase 0 = LightGBM `raw_score[:,0]` | K=3 probabilidades | sí | 300 | 1500 |
 | `xgb_softmax_labels` | multiclass_label | sí | sí | no | **no comparado** (solo etiquetas) | sí, etiqueta | 300 | 300 |
 | `neg_load_truncated` | load_reject | sí, debe **fallar** | — | — | — | — | 0 | 1 |
 | `neg_load_ntrees` | load_reject | sí, debe **fallar** | — | — | — | — | 0 | 1 |
 
-Total de checks esperados: **11 432**. Tolerancia: error absoluto ≤ `1e-5`. Las clases y etiquetas
+Total de checks esperados: **12 608** (antes de D1: 11 432). Tolerancia: error absoluto ≤ `1e-5`. Las clases y etiquetas
 deben coincidir exactamente.
 
 Cobertura **ausente** en el arnés (no se afirma nada sobre ellas):
-- `PredictRaw` en multiclase (defecto D1 abajo; no se puede comprobar sin margen de referencia).
+- `PredictRaw` en multiclase: ahora cubierto por la columna de margen de los tres casos `multiclass_prob`
+  (referencia del modelo original). Pendiente de ejecución en MT5.
 - Probabilidades del overload `PredictProba(x)` de un solo valor en multiclase.
 - `PredictClass` en regresión.
 - Overloads `vector`, `PredictBatch`.
@@ -96,6 +99,7 @@ Los casos LightGBM salen idénticos con Python 3.10. Los casos XGBoost no: con x
 python tools/bridge/mt5/gen_fixtures.py --out "$TMP/f"
 python tools/bridge/mt5/compare_fixtures.py --generated "$TMP/f" --mode strict   # 3.13
 python -m unittest discover -s tools/bridge/mt5 -p "test_check_report.py" -v
+python -m unittest discover -s tools/bridge/mt5 -p "test_multiclass_margin.py" -v   # oráculo Python de D1
 ```
 
 ## Instrucciones para Windows (MetaEditor y MetaTrader 5)
@@ -192,30 +196,36 @@ en SHA-256.
 
 ## Defectos de producción detectados (no corregidos)
 
-Estos defectos están en `models/GradientBoosting.mqh`. **No se ha modificado ese fichero.** Su
-corrección requiere autorización expresa; la propuesta está en cada entrada.
+Estos defectos están en `models/GradientBoosting.mqh`. Solo D1 se ha corregido, con autorización expresa
+de alcance limitado. D2, D3 y D4 **no** están implementados: se documentan con su riesgo y su efecto.
 
-**D1. `PredictRaw` en multiclase suma solo el árbol 0.** `PredictRaw` devuelve
-`base + lr * TreePredictAbs(0, x)`, es decir, solo la ronda 0 de la clase 0. El margen de la clase 0
-debería sumar todas las rondas `r*K+0`. Reproducción en Python, con la misma fórmula del código:
-con `xgb_softprob` (K=3, 5 rondas), la suma de todas las rondas coincide con el margen de XGBoost
-`output_margin` a 1e-7; la suma de la ronda 0 se aleja hasta 1.149 en las 300 filas.
-Propuesta: sumar `lr * TreePredictAbs(r*K, x)` para `r < m_n_rounds`, y añadir a este arnés una
-columna de margen de clase 0 en el fixture multiclase para comprobarlo en MT5.
+**D1. `PredictRaw` en multiclase suma solo el árbol 0. CORREGIDO en producción; pendiente de MT5.**
+La versión anterior devolvía `base + lr * TreePredictAbs(0, x)`, es decir, solo la ronda 0 de la clase 0.
+La corrección suma `lr * TreePredictAbs(r*K, x)` para `r < m_n_rounds` y `r*K < m_n_trees`; solo cambia
+la rama multiclase. Referencia: con `xgb_softprob` (K=3, 5 rondas), la suma de todas las rondas coincide
+con `output_margin[:,0]` de XGBoost a 1e-7, y la suma de la ronda 0 se aleja hasta 1.149.
+Comprobación: columna K de `*.exp.csv` frente a los modelos originales (`test_multiclass_margin.py`,
+Python, no MQL5) y `ForgeAI_BridgeEquivalence.mq5` en MT5 (pendiente). La prueba que distingue la fórmula
+antigua es `OldRoundZeroFormulaIsDetected`. Riesgo: ninguno conocido en el código de producción; ningún
+llamador depende de los valores multiclase de `PredictRaw` (`PredictBatch` y `RefitLeaves` no lo usan).
+API: sin cambio de firma. Comportamiento: cambia solo el valor devuelto por `PredictRaw` en multiclase.
 
-**D2. Entradas no finitas.** `TreePredictAbs` manda `-Inf` a la derecha (`MathIsValidNumber(-Inf)`
-es falso). XGBoost no acepta `-Inf` como entrada. Fuera de contrato, pero es un comportamiento
-indefinido frente al oráculo. Propuesta: rechazar entradas no finitas en `PredictRaw` o documentar el
-contrato en la cabecera del consumidor.
+**D2. Entradas no finitas. FUERA DE CONTRATO; no implementado.** `TreePredictAbs` manda `-Inf` a la derecha
+(`MathIsValidNumber(-Inf)` es falso). XGBoost no acepta `-Inf` como entrada. Riesgo: una entrada `-Inf`
+produce una predicción sin error y distinta del oráculo. Propuesta: rechazar entradas no finitas o
+documentar el contrato. Efecto: rechazar cambiaría el comportamiento existente (hoy se predice); sin
+canal de error en `PredictRaw` habría que usar `m_last_error`. No cambia la firma.
 
-**D3. Longitud de `x` no validada.** `f < ArraySize(x) ? x[f] : 0.0` convierte una entrada corta en
-ceros sin error. Propuesta: comprobar `ArraySize(x) == m_n_features` en `PredictRaw` y devolver un
-error explícito o `NaN` con `m_last_error`.
+**D3. Longitud de `x` no validada. FUERA DE CONTRATO; no implementado.** `f < ArraySize(x) ? x[f] : 0.0`
+convierte una entrada corta en ceros sin error. Riesgo: predicción silenciosa con datos incompletos.
+Propuesta: comprobar `ArraySize(x) == m_n_features` y devolver error o `NaN` con `m_last_error`. Efecto:
+cambia el comportamiento para entradas cortas (hoy se predice con ceros). No cambia la firma.
 
-**D4. `LoadText` acepta cabeceras incompletas.** Si falta `objective`, el modelo se carga como
-regresión; las claves desconocidas se ignoran; `n_trees` no se valida contra `n_classes`; y si
-`n_rounds*K < n_trees` los árboles sobrantes se ignoran en silencio. Propuesta: exigir `objective`,
-`n_features`, `n_trees` y `n_classes` para multiclase, y validar `n_trees % K == 0`.
+**D4. `LoadText` acepta cabeceras incompletas. FUERA DE CONTRATO; no implementado.** Si falta `objective`, el
+modelo se carga como regresión; las claves desconocidas se ignoran; `n_trees` no se valida contra
+`n_classes`; y si `n_rounds*K < n_trees` los árboles sobrantes se ignoran en silencio. Riesgo: un modelo
+mal formado se carga y predice sin error. Propuesta: exigir las claves y validar `n_trees % K == 0`.
+Efecto: rechazar cabeceras hoy aceptadas cambia el comportamiento de carga; no cambia la API pública.
 
 ## Integración en CI (job `bridge-python`)
 

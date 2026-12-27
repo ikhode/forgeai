@@ -104,9 +104,9 @@
       "n_features": 4,
       "n_classes": 3,
       "rows": 300,
-      "cols": 3,
+      "cols": 4,
       "boundary_rows": false,
-      "self_check_max_abs_error": 8.608584334268699e-08
+      "self_check_max_abs_error": 9.987426774493713e-08
     },
     {
       "name": "xgb_softprob_boundaries",
@@ -120,9 +120,9 @@
       "n_features": 4,
       "n_classes": 3,
       "rows": 576,
-      "cols": 3,
+      "cols": 4,
       "boundary_rows": true,
-      "self_check_max_abs_error": 8.608584334268699e-08
+      "self_check_max_abs_error": 9.987426774493713e-08
     },
     {
       "name": "xgb_softmax_labels",
@@ -200,7 +200,7 @@
       "n_features": 4,
       "n_classes": 3,
       "rows": 300,
-      "cols": 3,
+      "cols": 4,
       "boundary_rows": false,
       "self_check_max_abs_error": 1.1102230246251565e-16
     },

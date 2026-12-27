@@ -3,12 +3,12 @@ xgb_reg_squared_ubj|regression|xgb|4|1|300|1|xgb_reg_squared_ubj.fgb.txt|xgb_reg
 xgb_reg_boundaries|regression|xgb|4|1|405|1|xgb_reg_boundaries.fgb.txt|xgb_reg_boundaries.in.csv|xgb_reg_boundaries.exp.csv
 xgb_binary_logistic|binary|xgb|4|1|300|2|xgb_binary_logistic.fgb.txt|xgb_binary_logistic.in.csv|xgb_binary_logistic.exp.csv
 xgb_binary_boundaries|binary|xgb|4|1|402|2|xgb_binary_boundaries.fgb.txt|xgb_binary_boundaries.in.csv|xgb_binary_boundaries.exp.csv
-xgb_softprob|multiclass_prob|xgb|4|3|300|3|xgb_softprob.fgb.txt|xgb_softprob.in.csv|xgb_softprob.exp.csv
-xgb_softprob_boundaries|multiclass_prob|xgb|4|3|576|3|xgb_softprob_boundaries.fgb.txt|xgb_softprob_boundaries.in.csv|xgb_softprob_boundaries.exp.csv
+xgb_softprob|multiclass_prob|xgb|4|3|300|4|xgb_softprob.fgb.txt|xgb_softprob.in.csv|xgb_softprob.exp.csv
+xgb_softprob_boundaries|multiclass_prob|xgb|4|3|576|4|xgb_softprob_boundaries.fgb.txt|xgb_softprob_boundaries.in.csv|xgb_softprob_boundaries.exp.csv
 xgb_softmax_labels|multiclass_label|xgb|4|3|300|1|xgb_softmax_labels.fgb.txt|xgb_softmax_labels.in.csv|xgb_softmax_labels.exp.csv
 lgb_regression|regression|lgb|4|1|300|1|lgb_regression.fgb.txt|lgb_regression.in.csv|lgb_regression.exp.csv
 lgb_regression_boundaries|regression|lgb|4|1|405|1|lgb_regression_boundaries.fgb.txt|lgb_regression_boundaries.in.csv|lgb_regression_boundaries.exp.csv
 lgb_binary|binary|lgb|4|1|300|2|lgb_binary.fgb.txt|lgb_binary.in.csv|lgb_binary.exp.csv
-lgb_multiclass|multiclass_prob|lgb|4|3|300|3|lgb_multiclass.fgb.txt|lgb_multiclass.in.csv|lgb_multiclass.exp.csv
+lgb_multiclass|multiclass_prob|lgb|4|3|300|4|lgb_multiclass.fgb.txt|lgb_multiclass.in.csv|lgb_multiclass.exp.csv
 neg_load_truncated|load_reject|neg|4|1|0|0|neg_load_truncated.fgb.txt|none|none
 neg_load_ntrees|load_reject|neg|4|1|0|0|neg_load_ntrees.fgb.txt|none|none

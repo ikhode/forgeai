@@ -43,7 +43,7 @@ END_RE = re.compile(r"^END\|cases=(\d+)\|pass=(\d+)\|fail=(\d+)\|malformed=(\d+)
 METHODS = {
     "regression": "LoadText;NFeatures;NClasses;PredictRaw;PredictProba",
     "binary": "LoadText;NFeatures;NClasses;PredictProba;PredictRaw;PredictClass",
-    "multiclass_prob": "LoadText;NFeatures;NClasses;PredictProba(x,out);PredictClass",
+    "multiclass_prob": "LoadText;NFeatures;NClasses;PredictProba(x,out);PredictRaw;PredictClass",
     "multiclass_label": "LoadText;NFeatures;NClasses;PredictClass",
     "load_reject": "LoadText",
 }
@@ -58,14 +58,14 @@ def expected_checks(kind, rows, k):
     return {
         "regression": 2 * rows,
         "binary": 3 * rows,
-        "multiclass_prob": (k + 1) * rows,
+        "multiclass_prob": (k + 2) * rows,
         "multiclass_label": rows,
         "load_reject": 1,
     }[kind]
 
 
 def expected_cols(kind, k):
-    return {"regression": 1, "binary": 2, "multiclass_prob": k, "multiclass_label": 1, "load_reject": 0}[kind]
+    return {"regression": 1, "binary": 2, "multiclass_prob": k + 1, "multiclass_label": 1, "load_reject": 0}[kind]
 
 
 def read_cases(fixtures):
