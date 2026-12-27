@@ -27,7 +27,6 @@ import hashlib
 import importlib.util
 import io
 import json
-import platform
 import sys
 from pathlib import Path
 
@@ -280,7 +279,8 @@ def main(argv=None):
         "n_features": N_FEAT,
         "rounds": ROUNDS,
         "versions": {
-            "python": platform.python_version(),
+            # major.minor only: a different patch release must not change the manifest hash.
+            "python": "%d.%d" % sys.version_info[:2],
             "numpy": np.__version__,
             "xgboost": xgb.__version__,
             "lightgbm": lgb.__version__,
@@ -289,7 +289,8 @@ def main(argv=None):
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="ascii", newline="\n")
 
-    files = sorted(p for p in out.iterdir() if p.name not in ("SHA256SUMS.txt",))
+    # Solo los ficheros que este script genera. fixtures/.gitattributes lo escribe el repositorio.
+    files = sorted(p for p in out.iterdir() if p.is_file() and p.name not in ("SHA256SUMS.txt", ".gitattributes"))
     sums = "".join(f"{_sha256(p)}  {p.name}\n" for p in files)
     (out / "SHA256SUMS.txt").write_text(sums, encoding="ascii", newline="\n")
 

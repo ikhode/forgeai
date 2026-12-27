@@ -6,7 +6,7 @@
   "n_features": 4,
   "rounds": 5,
   "versions": {
-    "python": "3.13.18",
+    "python": "3.13",
     "numpy": "2.5.5",
     "xgboost": "3.5.0",
     "lightgbm": "4.7.0"
