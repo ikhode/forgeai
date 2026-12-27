@@ -1,0 +1,7 @@
+# Dependencias del puente XGBoost/LightGBM para Python 3.10.
+# xgboost 3.5.0 exige Python >= 3.12; la version instalable mas reciente aqui es 3.2.0.
+# Los fixtures XGBoost de esta pata no son identicos a los versionados (ver README):
+# el job solo valida la equivalencia numerica frente al oraculo de esta version.
+xgboost==3.2.0
+lightgbm==4.7.0
+numpy==2.2.6

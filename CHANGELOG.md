@@ -16,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 - `tools/bridge/test_xgboost_bridge.py`: 31 pruebas, incluidas LightGBM regresion, binario y multiclase; rutas `.ubj`; base vectorial en `multi:softprob`; fronteras de split; rechazos sin salida y sin sobrescritura.
+- `.github/workflows/forgeai-ci.yml`: job `bridge-python` (Python 3.10 y 3.13) con dependencias fijadas en `tools/bridge/requirements-py{310,313}.txt`. Sin cambios en los jobs ni disparadores existentes. Pendiente de ejecucion en GitHub Actions.
 - `tools/bridge/mt5/` (**pendiente de ejecucion en MT5**): generador reproducible de fixtures (`gen_fixtures.py`, 12 casos, XGBoost 3.5.0 y LightGBM 4.7.0), script MQL5 `ForgeAI_BridgeEquivalence.mq5` que usa `CGBDTModel::LoadText` y `AuditHarness.mqh`, y verificador del informe `check_report.py`. No compilado ni ejecutado; ningun resultado aprobado hasta registrar `AUDIT SUMMARY` en MT5.
 
 ## [0.9.0-rc1] — 2026-12-10

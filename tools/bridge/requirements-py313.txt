@@ -1,0 +1,6 @@
+# Dependencias del puente XGBoost/LightGBM para Python 3.13.
+# Son las versiones con las que se generaron tools/bridge/mt5/fixtures/ (referencia).
+# Se usan en el job bridge-python de .github/workflows/forgeai-ci.yml.
+xgboost==3.5.0
+lightgbm==4.7.0
+numpy==2.5.5

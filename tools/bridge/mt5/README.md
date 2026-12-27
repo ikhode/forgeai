@@ -101,6 +101,19 @@ python tools/bridge/mt5/check_report.py tools/bridge/mt5/results/ForgeAI_Bridge_
 Un resultado aprobado requiere las dos cosas: `check_report.py` aprobado **y** `AUDIT SUMMARY` con
 `failed=0`. Si falta cualquier caso en el informe, el verificador lo marca como fallo.
 
+## Integración en CI (job `bridge-python`)
+
+El job de `.github/workflows/forgeai-ci.yml` ejecuta solo Python, sin MetaTrader 5. Usa
+`requirements-py310.txt` y `requirements-py313.txt` en `tools/bridge/`:
+
+| Pata | Dependencias | Comprobación |
+|---|---|---|
+| 3.13 | xgboost 3.5.0, lightgbm 4.7.0, numpy 2.5.5 | `compare_fixtures.py --mode strict`: mismo inventario de ficheros y mismo SHA-256 que `fixtures/`. |
+| 3.10 | xgboost 3.2.0, lightgbm 4.7.0, numpy 2.2.6 | `compare_fixtures.py --mode cases-only`: mismos nombres de caso y autocomprobación del exportador dentro de tolerancia. No exige identidad de ficheros. |
+
+Ambas patas ejecutan la suite `test_xgboost_bridge.py` y regeneran los fixtures en un directorio
+temporal. El job **no** ejecuta el script MQL5 ni sustituye la prueba en MetaTrader 5.
+
 ## Estado actual
 
 | Paso | Estado |
@@ -112,5 +125,6 @@ Un resultado aprobado requiere las dos cosas: `check_report.py` aprobado **y** `
 | Ejecutar en MetaTrader 5 y generar `AUDIT SUMMARY` | **Pendiente** |
 | Confirmar equivalencia de probabilidades multiclase | **Pendiente** (sin ejecución en MT5) |
 | Pruebas nativas de MQL5 con enlace de consumidor y resultado en `results/` | **Pendiente** |
+| Job `bridge-python` en GitHub Actions | **Pendiente**: solo ejecutado en local con venvs limpios |
 
 No se ha modificado `models/GradientBoosting.mqh` ni ninguna fuente productiva.
